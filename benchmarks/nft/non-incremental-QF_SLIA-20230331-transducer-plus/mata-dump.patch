@@ -1,0 +1,135 @@
+diff --git a/include/mata/nft/dump.hh b/include/mata/nft/dump.hh
+new file mode 100644
+index 0000000..440e712
+--- /dev/null
++++ b/include/mata/nft/dump.hh
+@@ -0,0 +1,73 @@
++// Temporary NFT benchmark dump. With NOODLER_NFT_DUMP_DIR set, operation() writes the operands of an NFT operation as
++//  one .mata file of @NFT-explicit sections, <dir>/<operation>/<hash>.mata, and appends the hash to
++//  <dir>/<operation>/calls.txt in call order. Call sites check enabled() first: building the operands costs.
++// NOODLER_NFT_DUMP_OPERATIONS (comma-separated prefixes of operation names) restricts the operations;
++//  NOODLER_NFT_DUMP_MAX_BYTES (default 1 GiB) caps the bytes one process writes, later calls are dropped.
++#ifndef MATA_NFT_DUMP_HH_
++#define MATA_NFT_DUMP_HH_
++
++#include <cstdio>
++#include <cstdlib>
++#include <filesystem>
++#include <fstream>
++#include <functional>
++#include <initializer_list>
++#include <sstream>
++#include <string>
++#include <string_view>
++
++#include "mata/nfa/builder.hh"
++#include "mata/nfa/nfa.hh"
++#include "mata/nft/builder.hh"
++#include "mata/nft/nft.hh"
++
++namespace mata::nft::dump {
++
++inline const char* directory() {
++	static const char* const dir{std::getenv("NOODLER_NFT_DUMP_DIR")};
++	return dir;
++}
++
++inline bool enabled() { return directory() != nullptr; }
++
++/// A language as its two-level identity NFT, the form of a language operand in the benchmarks.
++inline Nft identity(const nfa::Nfa& nfa) { return builder::from_nfa_with_levels_zero(nfa, 2, true); }
++inline Nft identity(const Nft& one_level) { return identity(one_level.to_nfa_copy()); }
++inline Nft identity(const Word& word) { return identity(nfa::builder::create_single_word_nfa(word)); }
++
++inline bool selected(const std::string& name) {
++	static const char* const operations{std::getenv("NOODLER_NFT_DUMP_OPERATIONS")};
++	if (operations == nullptr) { return true; }
++	for (std::string_view list{operations}; !list.empty();) {
++		const size_t comma{list.find(',')};
++		const std::string_view prefix{list.substr(0, comma)};
++		if (!prefix.empty() && name.starts_with(prefix)) { return true; }
++		if (comma == std::string_view::npos) { break; }
++		list.remove_prefix(comma + 1);
++	}
++	return false;
++}
++
++inline void operation(const std::string& name, std::initializer_list<const Nft*> operands) {
++	static const char* const max_bytes_text{std::getenv("NOODLER_NFT_DUMP_MAX_BYTES")};
++	static const size_t max_bytes{max_bytes_text == nullptr ? size_t{1} << 30 : std::stoull(max_bytes_text)};
++	static size_t written{0};
++	if (!enabled() || !selected(name) || written > max_bytes) { return; }
++	std::ostringstream text;
++	for (const Nft* nft: operands) { nft->print_to_mata(text); }
++	const std::string content{text.str()};
++	char hash[17];
++	std::snprintf(hash, sizeof(hash), "%016zx", std::hash<std::string>{}(content));
++	const std::filesystem::path dir{std::filesystem::path{directory()} / name};
++	std::filesystem::create_directories(dir);
++	const std::filesystem::path file{dir / (std::string{hash} + ".mata")};
++	if (!std::filesystem::exists(file)) {
++		std::ofstream{file} << content;
++		written += content.size();
++	}
++	std::ofstream{dir / "calls.txt", std::ios::app} << hash << '\n';
++}
++
++} // namespace mata::nft::dump
++
++#endif // MATA_NFT_DUMP_HH_
+diff --git a/src/applications/strings/noodlification.cc b/src/applications/strings/noodlification.cc
+index cd6910c..09ddea9 100644
+--- a/src/applications/strings/noodlification.cc
++++ b/src/applications/strings/noodlification.cc
+@@ -18,6 +18,7 @@
+ #include "mata/nfa/nfa.hh"
+ #include "mata/nft/algorithms.hh"
+ #include "mata/nft/builder.hh"
++#include "mata/nft/dump.hh"
+ #include "mata/utils/assert.hh"
+ #include "mata/utils/utils.hh"
+ 
+@@ -973,6 +974,12 @@ std::optional<Nfa> transducer_product(
+ 		// we can do the following optimization. Let I1, ..., In be the input automata. Because T is homomorphic,
+ 		// we can take the concatenation T(I1).T(I2)...T(In) connected with INPUT_DELIMITER instead of computing
+ 		// the composition with concatenated_input_nft.
++		if (nft::dump::enabled()) {
++			for (const auto& input_automaton: input_automata) {
++				const Nft input_identity{nft::dump::identity(*input_automaton)};
++				nft::dump::operation("composition/pair", { &input_identity, nft.get() });
++			}
++		}
+ 		mata::nft::Nft concatenation{
+ 			mata::nft::compose(mata::nft::Nft(*input_automata[0]), *nft, 0, 0, false, mata::nft::JumpMode::NoJump)
+ 		};
+@@ -989,7 +996,10 @@ std::optional<Nfa> transducer_product(
+ 		// we intersect input nfa with nft on the input track, but we need to add INPUT_DELIMITER as an "epsilon
+ 		// transition" of nft
+ 		add_self_loop_for_every_default_state(intersection, INPUT_DELIMITER);
+-
++		if (nft::dump::enabled()) {
++			const Nft input_identity{nft::dump::identity(concatenated_input_nft)};
++			nft::dump::operation("composition/pair", { &input_identity, &intersection });
++		}
+ 		intersection = mata::nft::compose(
+ 			concatenated_input_nft, intersection, 0, 0, false, mata::nft::JumpMode::NoJump,
+ 			mata::nft::CompositionMode::Auto, mata::nft::CompositionNormalization::Trim
+@@ -1004,6 +1014,10 @@ std::optional<Nfa> transducer_product(
+ 	// We also need to INPUT_DELIMITER as "epsilon transition" of the output nfa, so that we do not lose it.
+ 	add_self_loop_for_every_default_state(concatenated_output_nft, INPUT_DELIMITER);
+ 	add_self_loop_for_every_default_state(intersection, OUTPUT_DELIMITER);
++	if (nft::dump::enabled()) {
++		const Nft output_identity{nft::dump::identity(concatenated_output_nft)};
++		nft::dump::operation("composition/pair", { &intersection, &output_identity });
++	}
+ 	intersection = mata::nft::compose(
+ 		concatenated_output_nft, intersection, 0, 1, false, mata::nft::JumpMode::NoJump,
+ 		mata::nft::CompositionMode::Auto, mata::nft::CompositionNormalization::Trim
+@@ -1100,6 +1114,7 @@ class TransducerElements {
+ 				// We need to create NFTi, therefore we add levels to NFAi by simple DFS which adds to each state
+ 				// the level opposite of the level of the previous state.
+ 				Nft transducer{nft::builder::from_nfa_with_levels_advancing(segment.to_nfa(), 2)};
++				if (nft::dump::enabled()) { nft::dump::operation("projection", { &transducer }); }
+ 				// the languages of the input/output automata are the projections to the input/output track
+ 				Nfa input_aut{nfa::reduce(nfa::remove_epsilon(nft::project_to(transducer, 0).to_nfa_move()))};
+ 				Nfa output_aut{nfa::reduce(nfa::remove_epsilon(nft::project_to(transducer, 1).to_nfa_move()))};

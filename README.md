@@ -144,6 +144,33 @@ devel port (2026-11, `937be1d`), run with `model=false` for 30 s on each formula
 compositions whose operands have at least 10^5 pairs of states, 604 after removing duplicates out of 974. Symbols are
 the numbers z3-noodler gives the characters, and the one letter of its length abstraction.
 
+`non-incremental-QF_SLIA-20230331-transducer-plus/composition/transducer_product` holds the compositions of
+`noodlify_for_transducer()` (`transducer_product()` in Mata's `src/applications/strings/noodlification.cc`), which
+z3-noodler calls for a transducer constraint neither side of which is a literal: the input automata, concatenated with
+the delimiter `4294967293` (`EPSILON - 2`), composed with the transducer, and the result composed with the output
+automata, concatenated with `4294967292` (`EPSILON - 3`); each delimiter is a self-loop on the states of the NFT that
+lacks it. For a homomorphic transducer, z3-noodler's default, the input automata are instead composed with the
+transducer one at a time. Each file holds two 2-level NFTs to compose as in `composition/pair`, the output of the first
+with the input of the second, an automaton written as its identity NFT; Mata composes the automaton itself with the
+matching level of the transducer, which gives the same relation. `invert` holds a transducer z3-noodler inverts
+(`invert_levels()`) when it swaps the sides of a transducer constraint (`Predicate::get_switched_sides_predicate()`),
+one NFT per file. The name of a file is the formula and the number of the call of that operation in it.
+
+Both were written by a temporary dump in the z3-noodler of the Mata devel port (2026-12, `10bad16`, Mata
+`v1.32.45-dev.328`), whose patches are `z3-noodler-dump.patch` and `mata-dump.patch` in
+`non-incremental-QF_SLIA-20230331-transducer-plus` (`NOODLER_NFT_DUMP_DIR` names the output directory). It ran with
+`model=false` for 30 s and at most 8 GiB on each of the 91 formulas of the family (44 solved). After removing
+duplicates, the kept files are those on which the NFT interpreter of automata-lib-bench with Mata
+`v1.32.45-dev.333` (`mata-nft`) takes at least 1 ms for the operation: parsing a kept file alone takes 1.2 ms or more,
+so a shorter operation would compare mostly the parser and process start-up. Of 13009 compositions, 4389 distinct,
+868 from 42 formulas are kept (93 MB; 1 ms to 0.48 s, median 11 ms; two formulas give 446 of them); of 501
+inversions, 36 distinct, 1 is kept. On the 438 formulas of webapp with `str.replace_all` or `str.replace_re(_all)`,
+the same dump gave 6 distinct compositions of at most 0.1 ms and no inversion. On the QF_S families `20250403-rna`
+and `20250403-pcp-string`, whose 2000 formulas all use `str.replace_all`, it kept nothing: z3-noodler answers each in
+under 0.04 s after one NFT operation, the preimage of a literal of up to 200 characters under a transducer of 6
+states (rna, at most 0.13 ms in `mata-nft`) or two compositions of NFTs of at most 21 states on a shared input level
+(pcp, `FormulaPreprocessor::has_unsat_transducers()`).
+
 ## Reductions
 
 `benchmarks/nft/<family>/reduce` and `benchmarks/nfa/z3-noodler-reduce/<family>` hold the arguments of the
