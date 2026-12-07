@@ -144,6 +144,34 @@ devel port (2026-11, `937be1d`), run with `model=false` for 30 s on each formula
 compositions whose operands have at least 10^5 pairs of states, 604 after removing duplicates out of 974. Symbols are
 the numbers z3-noodler gives the characters, and the one letter of its length abstraction.
 
+### Parametric NFTs
+
+`benchmarks/nft/parametric/<family>` holds generated NFTs in the same layout and format, written by
+`scripts/generate_nft_parametric.py` (Python standard library only, fixed seeds: running it again writes the same
+files). Each family scales one parameter, in the file name, from instances mata solves in microseconds to ones it takes
+seconds on: the instance from which mata (`v1.32.45-dev.333`) takes over 1 s is given in parentheses.
+
+  * `alphabet_size`: alphabets `1..k` of `k` = 2 to 65536 symbols, the lower half and the upper half like lower and
+    upper case. `to_upper` and `to_lower` maps, a class rewrite of a quarter of the alphabet (at most 1024 symbols) to
+    any symbol of another class, and `any_case`, which writes either case. `composition/pair`: `upper_lower`,
+    `class_class` (`k` = 65536), `any_case_upper`; `composition/sequence`: two class rewrites and both maps (`k` =
+    65536); `apply_language`, `apply_language_backward`: all words of the lower case through `to_upper` (`k` = 16384,
+    both); `projection`: `any_case` (`domain`: `k` = 16384). Above 16384 symbols only the compositions, for the size of
+    the files.
+  * `nth_from_end`: rewriting the `n`-th symbol from the end, `n` = 2 to 2048, over three symbols: NFTs of `n + 1`
+    states whose domains need `2^n` states as DFAs. `composition/pair`: the NFT with itself (empty) and with the one
+    undoing it; `composition/sequence`: a cycle of three rewrites (`n` = 1024 for all three); `apply_language`,
+    `apply_language_backward`: the language `Σ* a Σ^(n-1)`, whose preimage is empty for `_one`; `projection`.
+  * `replace_chain`: `composition/sequence` of `k` `str.replace_all` NFTs over nine symbols, `symbol`: of one symbol by
+    two, `k` = 4 to 2048 (`k` = 1024), whose composition grows quadratically, and `pair`: of two symbols by one, `k` = 2
+    to 16 (`k` = 14), whose composition grows exponentially.
+  * `language_size`: random trim NFAs of `n` = 16 to 32768 states over eight symbols through
+    `str.replace_all(x, 1 2 3 4 1 2, 7 8)` (`apply_language_backward`: `n` = 32768). The preimage of `_pattern`, the
+    language followed by the pattern, is empty.
+
+The emptiness of every result is `false` but for the compositions `nth_from_end/composition/pair/*_self`, the preimages
+`nth_from_end/apply_language_backward/*_one` and `language_size/apply_language_backward/*_pattern`.
+
 ## Reductions
 
 `benchmarks/nft/<family>/reduce` and `benchmarks/nfa/z3-noodler-reduce/<family>` hold the arguments of the
