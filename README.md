@@ -102,14 +102,21 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
 
 ## NFTs
 
-`benchmarks/nft/` contains 2-level NFTs (transducers) from
-[smt-lib-replace-transducers-benchmarks](https://github.com/Adda0/smt-lib-replace-transducers-benchmarks) (commit
-`9970d17`): the operands of the transducer operations performed when solving string constraints with `str.replace`
-and `str.replace_all`. Two families come from SMT-LIB `QF_SLIA` benchmarks; `symbol_from_end_nondet` is parametric:
+`benchmarks/nft/` contains NFTs (transducers) from three sources:
 
-  * `non-incremental-QF_SLIA-20230331-transducer-plus`
-  * `non-incremental-QF_SLIA-20230403-webapp`
-  * `symbol_from_end_nondet`
+  * the operands of the transducer operations performed when solving string constraints with `str.replace` and
+    `str.replace_all`, 2-level NFTs from
+    [smt-lib-replace-transducers-benchmarks](https://github.com/Adda0/smt-lib-replace-transducers-benchmarks) (commit
+    `9970d17`), in three families: two from SMT-LIB `QF_SLIA` benchmarks, and the parametric
+    `symbol_from_end_nondet`:
+    * `non-incremental-QF_SLIA-20230331-transducer-plus`
+    * `non-incremental-QF_SLIA-20230403-webapp`
+    * `symbol_from_end_nondet`
+  * the NFTs z3-noodler itself composes, reduces and inverts, dumped from its runs on these families: the
+    `length_formula` and `transducer_product` compositions, `invert` and the `reduce` directories, described below;
+    some have more than two levels;
+  * `parametric/`: generated families that scale the alphabet, the nondeterminism, composition chains and the size of
+    the languages (see [Parametric NFTs](#parametric-nfts)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
