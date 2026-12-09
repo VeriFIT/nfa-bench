@@ -18,6 +18,7 @@ usage: att2mata.py (--symbols TABLE | --numeric) [--union] [--epsilon SYMBOL ...
 """
 
 import argparse
+import collections
 import pathlib
 import sys
 
@@ -123,19 +124,14 @@ def to_nft(transducers, symbols, epsilons, input_only=False):
     """One NFT of the union of @p transducers: their states disjoint, every initial state initial."""
     nft = Nft()
     for initial, arcs, finals in transducers:
-        states = {}
-
-        def state(name):
-            if name not in states:
-                states[name] = nft.state()
-            return states[name]
-
-        nft.initial.append(state(initial))
+        # States numbered in the order they are first seen.
+        states = collections.defaultdict(nft.state)
+        nft.initial.append(states[initial])
         for source, target, symbol, output in arcs:
             symbol = symbols.number(symbol, epsilons)
             output = symbol if input_only else symbols.number(output, epsilons)
-            nft.arc(state(source), symbol, output, state(target))
-        nft.final.extend(state(name) for name in finals)
+            nft.arc(states[source], symbol, output, states[target])
+        nft.final.extend(states[name] for name in finals)
     return nft
 
 
