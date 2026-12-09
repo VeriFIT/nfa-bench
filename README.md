@@ -128,6 +128,7 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `giella/`: the analysers and generators of five GiellaLT languages (see [GiellaLT](#giellalt)).
   * `wetext/`: the text normalization grammars of NVIDIA NeMo, as shipped by wetext (see [Text normalization
     grammars](#text-normalization-grammars)).
+  * `sms2fr/`: Vcsn's models of the normalization of French SMS (see [SMS to French](#sms-to-french)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -497,6 +498,45 @@ and OpenFst 1.8.5 agrees on each.
 
 Regenerate with `scripts/wetext_to_mata.py [--output DIR] [--cache DIR]` (OpenFst's `fstprint` and `farextract` on
 `PATH`); it downloads the pinned files and checks their sha256.
+
+### SMS to French
+
+`benchmarks/nft/sms2fr` holds the models of the translation of French SMS spelling to French of F. Yvon, "Rewriting
+the orthography of SMS messages", Natural Language Engineering 16(2), 2010, as shipped by
+[Vcsn](https://github.com/akimd/vcsn) (`share/vcsn/sms2fr/{graphemic,syntactic}.efsm.xz`, commit `034cd1a`), under the
+GNU GPL version 3 or later (`LICENSE`): the files here are under that license. The graphemic model is a weighted
+transducer from SMS to French spellings (564,093 states, 3,383,970 transitions), the syntactic model a weighted
+acceptor of French, a language model (1,190,575 states, 3,255,211 transitions). Vcsn's
+[Sms2fr notebook](https://www.lrde.epita.fr/dload/vcsn/latest/notebooks/Sms2fr.html) translates an SMS by composing
+the literal `[#word#word#]` with the graphemic model, then with the identity of the syntactic model, and taking the
+lightest path of the output projection.
+
+Both models together take over 200 MB, so only `projection/graphemic` is the full graphemic model (91 MB). The other
+files use models pruned by OpenFst, `fstprune --weight=θ | fstconnect`, which keeps the transitions of the paths at
+most θ heavier than the lightest one: derived models, named `_prune<θ>`. The graphemic model keeps 28,643, 40,856
+and 112,372 transitions at θ = 20, 25 and 28, the syntactic model 35,571, 116,533 and 227,483.
+
+  * `composition/pair/graphemic_syntactic_prune<θ>`: the graphemic model and the identity NFT of the syntactic model,
+    θ = 20, 25, 28. At θ = 30 (258k and 346k transitions) mata and OpenFst both take over 60 s.
+  * `apply_literal/<sms>_prune25`: the six SMS of the notebook (`slt`, `bjr`, `on svoit 2m1 ?`,
+    `t pa mal1 100 ton mento`, `bjr mond`, `tante`) through the graphemic model; every image is non-empty.
+  * `composition/sequence/<sms>_prune20`: the identity NFT of the SMS, the graphemic model and the identity NFT of the
+    syntactic model, the notebook's pipeline. The composition is non-empty only for `slt` and `bjr`. With the full
+    models the lightest paths are the notebook's translations (`[#salut#]`, `[#bonjour#]`,
+    `[#on#se#voit#demain#?#]`, ...); at θ = 25 the pipeline still translates `slt`, `bjr` and `bjr mond`, at θ = 28
+    also `tante`.
+  * `projection/graphemic`: the full graphemic model.
+
+Symbols are the Latin-1 characters of Vcsn's symbol tables, written as their code points (`<eps>` epsilon). The
+weights are dropped: an NFT relates an SMS to every spelling the models allow, not only to the lightest one.
+
+The 16 files take 132 MB. Mata (`mata-nft`, automata-lib-bench, devel) takes for the operation: `composition/pair`
+0.23 s, 1.5 s and 10 to 13 s (θ = 20, 25, 28; OpenFst 0.69 s, 2.4 s, 26 s), `apply_literal` 1.3 to 1.5 ms,
+`composition/sequence` 2.2 to 2.8 ms, `projection` domain 0.38 s, range 0.60 s, invert 1.6 s, trim 0.14 s. OpenFst
+1.8.5 agrees on the emptiness of every result.
+
+Regenerate with `scripts/sms2fr_to_mata.py [--output DIR] [--cache DIR]` (OpenFst's `fstcompile`, `fstprune`,
+`fstconnect` and `fstprint` on `PATH`); it downloads the pinned files and checks their sha256.
 
 ## Reductions
 
