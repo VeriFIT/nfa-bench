@@ -126,6 +126,8 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `trmorph/`: the Turkish morphological analyser TRmorph and the cascade of transducers it is composed of (see
     [TRmorph](#trmorph)).
   * `giella/`: the analysers and generators of five GiellaLT languages (see [GiellaLT](#giellalt)).
+  * `wetext/`: the text normalization grammars of NVIDIA NeMo, as shipped by wetext (see [Text normalization
+    grammars](#text-normalization-grammars)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -449,6 +451,52 @@ not eliminated after several minutes. The Mata devel interpreter of automata-lib
 0.8 s), and 0.5 ms to 45 ms on the domain, range, inversion and trimming; no result is empty.
 `scripts/nft_morphology.py giella [--output DIR] [--url LANGUAGE=URL]` (with `hfst-fst2fst`, `hfst-fst2txt` and `foma`
 on the `PATH`) downloads the packages and writes the same files.
+
+### Text normalization grammars
+
+`benchmarks/nft/wetext` holds the weighted finite-state grammars of text normalization (TN: `$5` to `five dollars`)
+and inverse text normalization (ITN: `five dollars` to `$5`) of NVIDIA NeMo (Y. Zhang, E. Bakhturina, K. Gorman,
+B. Ginsburg, "NeMo Inverse Text Normalization: From Development to Production", Interspeech 2021,
+[arXiv:2104.05055](https://arxiv.org/abs/2104.05055)) and of WeTextProcessing, for 21 languages, under the Apache
+License 2.0 (`LICENSE`). They come compiled as OpenFst files in the PyPI wheel of
+[wetext](https://github.com/pengzhendong/wetext) 0.2.1
+(`wetext-0.2.1-py3-none-any.whl`, sha256 `91d8e1a0…`). Normalizing a text runs two transducers: the tagger
+(classifier), from the text to tokens such as `money { integer_part: "5" currency: "$" }`, and the verbalizer, from
+the tokens to the normalized text; wetext picks the lightest path of each, reordering the fields of the tokens in
+Python in between.
+
+  * `composition/pair/<lang>_<tn|itn>_tagger_verbalizer`: the tagger and the verbalizer that wetext uses by default
+    (`tagger.fst`, `verbalizer.fst`), 27 of the 40, every pair of at most 6.6 MB and English TN (20 MB, 157k states
+    in the verbalizer). The composition skips wetext's reordering, so it relates the texts whose tokens the tagger
+    already writes in the verbalizer's order.
+  * `composition/pair/nemo_<lang>_<tn|itn>_cased_verbalize_post_process`: NeMo's verbalizer (`ALL`) and
+    post-processor (`POSTPROCESSOR`) of the five grammar sets that have a post-processor (English, Vietnamese and
+    Chinese TN, Japanese TN and ITN), from the FARs NeMo's `pynini_export.py --input_case=cased` exports, as committed
+    in [libnemo_normalize](https://github.com/briankwest/libnemo_normalize) (`far_export/`, commit `09e313d`; the
+    repository is under the MIT license, `LICENSE-libnemo_normalize`).
+  * `apply_language/<lang>_<tn|itn>_tests`: the inputs of NeMo's test cases of the language and direction (52 to 716
+    texts) through the tagger, from
+    [NeMo-text-processing](https://github.com/NVIDIA/NeMo-text-processing) (commit `f884147`, files
+    `tests/nemo_text_processing/<lang>/data_*text_normalization/test_cases_*.txt` but the `_cased` and
+    `normalize_with_audio` ones); `apply_literal/<lang>_<tn|itn>_sentence`: one sentence of the first input of every
+    class (cardinal, date, money, ...), 13 to 351 bytes, through the tagger. Both for the 23 language and direction
+    pairs whose tagger is at most 1.6 MB.
+  * `projection`: the tagger and the verbalizer of English ITN, Japanese ITN and Chinese TN.
+
+Symbols are the bytes of the UTF-8 text (1 to 244), as pynini compiles strings, so a literal or a language is the
+identity NFT of the bytes of its texts. The tropical weights are dropped: an NFT relates an input to every output the
+grammar allows, not only to the lightest one that wetext returns. Left out for the size: the other 13 tagger and
+verbalizer pairs (7 to 60 MB each; Russian TN, 22 MB, takes mata 5.5 s), the `_nondeterministic`, `_cased`,
+`prefix` and `enable_0_to_9` variants, wetext's pre-processors (`processors/`, `full_to_half`, `tag_oov`, ...), and
+NeMo's taggers (`tokenize_and_classify.far`, FARs of up to 33 MB).
+
+The 84 files take 139 MB. Mata (`mata-nft`, automata-lib-bench, devel) takes for the operation, minimum / median /
+maximum: `composition/pair` 4 ms / 51 ms / 7.6 s (English TN), `apply_language` 2 ms / 0.17 s / 0.76 s,
+`apply_literal` 0.19 ms / 5.2 ms / 52 ms, `projection` (domain) 1.4 ms / 3.7 ms / 5.9 ms. Every result is non-empty
+and OpenFst 1.8.5 agrees on each.
+
+Regenerate with `scripts/wetext_to_mata.py [--output DIR] [--cache DIR]` (OpenFst's `fstprint` and `farextract` on
+`PATH`); it downloads the pinned files and checks their sha256.
 
 ## Reductions
 
