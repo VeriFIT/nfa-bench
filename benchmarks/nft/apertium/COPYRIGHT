@@ -1,0 +1,457 @@
+apertium-afr-nld_0.3.0-5~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright: 2008-2018, Francis M. Tyers <ftyers@prompsit.com>
+                2018, Marc Riera Irigoyen <marc.riera.irigoyen@gmail.com>
+                2016, Wolfgang Thauer <wolfgangwth@web.de>
+           2011-2015, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2013, Trond Trosterud <trond.trosterud@uit.no>
+                2012, Anthony J. Bentley <anthony@anjbe.name>
+           2010-2012, Pim Otte <otte.pim@gmail.com>
+                2012, Laurens Teirlynck <laurens.teirlynck@gmail.com>
+                2011, Keegan Crankshaw <kcranky@users.sourceforge.net>
+           2008-2011, Jim O'Regan <joregan@gmail.com>
+           2007-2008, Frank Naudé <naudefj@telkomsa.net>
+License: GPL-2+
+
+Files: apertium-afr-0.2.0/*
+Copyright: 2014-2018, Francis M. Tyers <ftyers@prompsit.com>
+                2018, Marc Riera Irigoyen <marc.riera.irigoyen@gmail.com>
+                2018, Sushain Cherivirala <sushain@skc.name>
+                2016, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+License: GPL-3+
+
+Files: apertium-nld-0.2.0/*
+Copyright: 2008-2018, Francis M. Tyers <ftyers@prompsit.com>
+                2018, Marc Riera Irigoyen <marc.riera.irigoyen@gmail.com>
+                2018, Sushain Cherivirala <sushain@skc.name>
+           2016-2017, Wolfgang Thauer <wolfgangwth@web.de>
+           2014-2016, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+           2014-2015, Benedikt Freisen <b.freisen@gmx.net>
+                2012, Laurens Teirlynck <laurens.teirlynck@gmail.com>
+           2010-2012, Pim Otte <otte.pim@gmail.com>
+                2008, Frank Naudé <naudefj@telkomsa.net>
+License: GPL-2+
+
+Files: debian/*
+Copyright: 2014-2019, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-2+
+
+License: GPL-2+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <https://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+apertium-crh-tur_0.3.0-2~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright: 2017, Francis M. Tyers <ftyers@prompsit.com>
+           2017, Memduh Gökırmak <memduhg@gmail.com>
+           2017, Ilnar Salimzyan <ilnar.salimzyan@gmail.com>
+License: GPL-3+
+
+Files: apertium-crh-0.2.0/*
+Copyright: 2014-2017, Francis M. Tyers <ftyers@prompsit.com>
+                2017, Memduh Gökırmak <memduhg@gmail.com>
+                2017, Ilnar Salimzyan <ilnar.salimzyan@gmail.com>
+           2015-2017, Jonathan North Washington <jonwashi@indiana.edu>
+                2016, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+License: GPL-3+
+
+Files: apertium-tur-0.2.0/*
+Copyright: 2011-2017, Francis M. Tyers <ftyers@prompsit.com>
+           2016-2017, Memduh Gökırmak <memduhg@gmail.com>
+                2017, Ilnar Salimzyan <ilnar.salimzyan@gmail.com>
+                2017, Sevilay Beyatli <sevilaybayatli@gmail.com>
+           2013-2016, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2016, Tommi Pirinen <flammie@iki.fi>
+           2011-2015, Jonathan North Washington <jonwashi@indiana.edu>
+                2014, Trond Trosterud <trond.trosterud@hum.uit.no>
+           2011-2012, Gianluca Grossi <gianluca.grossi@me.com>
+                2012, Aglimzan <aglimzan@users.sourceforge.net>
+                2012, Hèctor Alòs i Font <hectoralos@gmail.com>
+                2012, Cristipiticul <cristipiticul@users.sourceforge.net>
+                2011, Yusuf Tezcan <yatezcan@users.sourceforge.net>
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+apertium-ind-zlm_0.1.2-2~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright: 2012-2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2012, Francis M. Tyers <ftyers@prompsit.com>
+                2012, Raymond HS <raymondhs@users.sourceforge.net>
+                2012, Septina Dian Larasati <slarasati@users.sourceforge.net>
+License: GPL-2+
+
+Files: apertium-ind-0.2.0/*
+Copyright: 2015-2018, Francis M. Tyers <ftyers@prompsit.com>
+                2018, Marc Riera Irigoyen <marc.riera.irigoyen@gmail.com>
+License: GPL-3+
+
+Files: apertium-zlm-0.2.0/*
+Copyright: 2018, Francis M. Tyers <ftyers@prompsit.com>
+           2018, Marc Riera Irigoyen <marc.riera.irigoyen@gmail.com>
+License: GPL-3+
+
+Files: debian/*
+Copyright: 2014-2019, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-2+
+
+License: GPL-2+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+apertium-kaz-tat_0.2.1-1~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright:      2011, Nathan Maxson
+           2011-2013, Francis M. Tyers <ftyers@prompsit.com>
+           2011-2014, Jonathan N. Washington <jonorthwash@users.sourceforge.net>
+           2012-2014, Ilnar Salimzyan <selimcan@users.sourceforge.net>
+           2012-2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2013, Qdinar <qdinar@users.sourceforge.net>
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: apertium-kaz-0.1.0/*
+Copyright:      2011, Nathan Maxson
+           2011-2014, Francis M. Tyers <ftyers@prompsit.com>
+           2011-2014, Jonathan N. Washington <jonorthwash@users.sourceforge.net>
+           2012-2014, Ilnar Salimzyan <selimcan@users.sourceforge.net>
+                2012, Aizhan Aitkulova <aizhan@users.sourceforge.net>
+                2012, Trond Trosterud <trond.trosterud@hum.uit.no>
+           2013-2014, Aida <aida27@users.sourceforge.net>
+           2013-2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+           2013-2014, Mikel L. Forcada <mlforcada@users.sourceforge.net>
+                2013, Kantoro Erkulov <kantoro@users.sourceforge.net>
+                2014, Aidana <aidana1@users.sourceforge.net>
+                2014, Assem <assem250586@users.sourceforge.net>
+                2014, Beknazar Abdikamalov <abdik@users.sourceforge.net>
+                2014, Inari Listenmaa <inariksit@users.sourceforge.net>
+                2014, Sjurum <moshagen@users.sourceforge.net>
+                2014, Zhenisbek Assylbekov <zhenisbek@users.sourceforge.net>
+License: GPL-3
+
+Files: apertium-tat-0.1.0/*
+Copyright:      2011, Röstäm Battal
+           2011-2014, Francis M. Tyers <ftyers@prompsit.com>
+           2011-2014, Ilnar Salimzyan <selimcan@users.sourceforge.net>
+           2011-2014, Jonathan N. Washington <jonorthwash@users.sourceforge.net>
+                2012, Aglimzan <aglimzan@users.sourceforge.net>
+           2013-2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2014, Beknazar Abdikamalov <abdik@users.sourceforge.net>
+                2014, Trond Trosterud <trond.trosterud@hum.uit.no>
+License: GPL-3
+
+Files: debian/*
+Copyright: 2014, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+apertium-mkd-bul_0.2.1-1~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright: 2010-2013, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+           2010-2014, Francis M. Tyers <ftyers@prompsit.com>
+                2010, Jim O'Regan <joregan@gmail.com>
+                2010, Tihomir Rangelov <tihomir.rangelov@gmail.com>
+                2011, Pminervini <pminervini@users.sourceforge.net>
+                2011, Trond Trosterud <trond.trosterud@hum.uit.no>
+                2012, Anthony J. Bentley <anthonyjbentley@users.sourceforge.net>
+License: GPL-3
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: debian/*
+Copyright: 2014, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-3+
+
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+
+apertium-mlt-ara_0.2.1-1~sid1_all.deb:
+
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://apertium.org/
+
+Files: *
+Copyright: 2012-2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+           2012-2015, Francis M. Tyers <ftyers@prompsit.com>
+                2012, Maria Fronczak <mariafronczak@users.sourceforge.net>
+License: GPL-2+
+
+Files: lexchoicebil.xsl
+Copyright: 2005, Universitat d'Alacant / Universidad de Alicante
+License: GPL-2
+
+License: GPL-2
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 2 of the License
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+Files: debian/*
+Copyright: 2014, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-2+
+
+License: GPL-2+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 2 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 2 can be found in "/usr/share/common-licenses/GPL-2".
+
+
+apertium-urd-hin_0.1.0~r64379-1~sid1_all.deb:
+
+Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: http://apertium.org/
+
+Files: *
+Copyright: 2010-2014, Francis M. Tyers <ftyers@prompsit.com>
+                2010, Eknath Venkataramani <blah-sphemer@users.sourceforge.net>
+                2012, Jim O'Regan <joregan@gmail.com>
+                2012, San_ <sanamali@users.sourceforge.net>
+                2014, Kevin Brubeck Unhammer <unhammer@fsfe.org>
+                2014, Sudarsh Rathi <sud1209@users.sourceforge.net>
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 3 of the License
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+Files: debian/*
+Copyright: 2014, Apertium Project Management Committee <apertium-pmc@dlsi.ua.es>
+License: GPL-3+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+ .
+ This package is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ You should have received a copy of the GNU General Public License
+ along with this program. If not, see <http://www.gnu.org/licenses/>.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
