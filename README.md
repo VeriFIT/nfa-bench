@@ -66,9 +66,13 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
       * `bool_comb/cox`
       * `bool_comb/intersect`
 
- 6. `z3-noodler` contains automata obtained from the <a href="https://github.com/VeriFIT/z3-noodler">z3-noodler</a> string solver together with the intended automata operations that are applied within the tool. 
-   The automata were generated during solving constraints from the `SMT Competition` and includes following directories: 
-      * `automatark`: (the underlying SMT benchmark <a href="https://clc-gitlab.cs.uiowa.edu:2443/SMT-LIB-benchmarks/QF_S/-/tree/master/20230329-automatark-lu">QF_S/20230329-automatark-lu</a>)
+ 6. `z3-noodler` contains automata obtained from the <a href="https://github.com/VeriFIT/z3-noodler">z3-noodler</a>
+   string solver together with the intended automata operations that are applied within the tool.
+   The automata were generated during solving constraints from the `SMT Competition` and includes following
+   directories:
+      * `automatark`: (the underlying SMT benchmark <a
+        href="https://clc-gitlab.cs.uiowa.edu:2443/SMT-LIB-benchmarks/QF_S/-/tree/master/20230329-automatark-lu">
+        QF_S/20230329-automatark-lu</a>)
 
    `z3-noodler-reduce` holds the arguments of the simulation-based reductions `mata::nfa::reduce()` that z3-noodler
    performs, of at least 200 states, one directory per SMT-LIB family; see [Reductions](#reductions).
@@ -114,7 +118,7 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
     * `symbol_from_end_nondet`
   * the NFTs z3-noodler itself composes, reduces and inverts, dumped from its runs on these families: the
     `length_formula` and `transducer_product` compositions, `invert` and the `reduce` directories, described below;
-    some have more than two levels;
+    some have more than two levels.
   * `parametric/`: generated families that scale the alphabet, the nondeterminism, composition chains and the size of
     the languages (see [Parametric NFTs](#parametric-nfts)).
   * `apertium/`: the morphological analysers, generators and bilingual dictionaries of seven
