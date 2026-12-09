@@ -1,0 +1,13 @@
+The transducers in these files are converted from the analysers (analyser-gt-desc.hfstol) and generators
+(generator-gt-norm.hfstol) of the GiellaLT language models (https://giellalt.github.io), Copyright The University of
+Tromsø, licensed under the GNU General Public License version 3 or later (COPYING), as packaged by the Apertium
+project:
+
+  sma  https://apertium.projectjj.com/apt/release/pool/main/g/giella-sma/giella-sma_0.1.0~r163306-1~sid1_all.deb
+  olo  https://apertium.projectjj.com/apt/nightly/pool/main/g/giella-olo/giella-olo_0.2.0+g3288~adfb6248-1~sid1_all.deb
+  udm  https://apertium.projectjj.com/apt/nightly/pool/main/g/giella-udm/giella-udm_0.2.0+g2332~9fe368ce-1~sid1_all.deb
+  sje  https://apertium.projectjj.com/apt/nightly/pool/main/g/giella-sje/giella-sje_0.2.0+g3727~15d70aeb-1~sid1_all.deb
+  sjd  https://apertium.projectjj.com/apt/nightly/pool/main/g/giella-sjd/giella-sjd_0.2.0+g2487~87401a73-1~sid1_all.deb
+
+The sources of the language models are at https://github.com/giellalt/lang-<language>.
+Changes: flag diacritics eliminated, weights dropped, converted to the .mata format; see scripts/nft_morphology.py.

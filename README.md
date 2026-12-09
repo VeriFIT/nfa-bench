@@ -125,6 +125,7 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `omorfi/`: the Finnish morphological analyser and generator of OMorFi (see [OMorFi](#omorfi)).
   * `trmorph/`: the Turkish morphological analyser TRmorph and the cascade of transducers it is composed of (see
     [TRmorph](#trmorph)).
+  * `giella/`: the analysers and generators of five GiellaLT languages (see [GiellaLT](#giellalt)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -404,6 +405,50 @@ composed them after 5 minutes. The Mata devel interpreter of automata-lib-bench 
 tests (4 ms and 18 ms), 0.9 s on the sampled preimage (1.5 s), and 0.04 to 0.14 s on the domain, range, inversion and
 trimming (two runs); no result is empty. `scripts/nft_morphology.py trmorph [--output DIR]` (with `foma`, `make` and
 `gcc` on the `PATH`) downloads TRmorph, builds it, checks the expansion of `?` with foma and writes the same files.
+
+### GiellaLT
+
+`benchmarks/nft/giella` holds the morphological analysers (`analyser-gt-desc.hfstol`, from surface words to analyses
+such as Udmurt `рыхлитель+N+Pl+Advl+PxSg1`) and the normative generators (`generator-gt-norm.hfstol`, from analyses to
+surface words) of five languages of GiellaLT (Flammie A. Pirinen, Sjur N. Moshagen, Katri Hiovain-Asikainen: GiellaLT
+— a stable infrastructure for Nordic minority languages and beyond, NoDaLiDa 2023; <https://giellalt.github.io>), from
+the Debian packages `giella-<language>` of the Apertium repository (<https://apertium.projectjj.com/apt/>), whose exact
+URLs and SHA-256 are in `scripts/nft_morphology.py`:
+
+  * `sma`, South Sami: the release package `0.1.0~r163306` (2018), only `composition/pair/sma_analyser_generator`, for
+    the size of the family; 242637 states and 584844 arcs in the analyser after eliminating its flag diacritics,
+    229782 and 516461 in the generator;
+  * `olo`, Livvi: nightly `0.2.0+g3288~adfb6248` (2026-12), 63418 states and 184104 arcs, and 62776 and 137814;
+  * `udm`, Udmurt: nightly `0.2.0+g2332~9fe368ce`, 55770 and 121527, and 55755 and 113901;
+  * `sje`, Pite Sami: nightly `0.2.0+g3727~15d70aeb`, 15294 and 33180, and 15262 and 30591;
+  * `sjd`, Kildin Sami: nightly `0.2.0+g2487~87401a73`, 4156 and 7207, and 4156 and 6843.
+
+The nightly packages are replaced by newer builds: once one is gone the script fails to download it, and
+`--url LANGUAGE=URL` takes another package, unchecked, from which the files differ. The packages are under the GNU GPL
+version 3 or later (© The University of Tromsø), so are these files: the license is `giella/COPYING`, the sources in
+`giella/NOTICE`.
+
+  * `projection/<language>_analyser`: the analyser.
+  * `composition/pair`: `<language>_analyser_generator`, the analyser and the generator (surface words to the normative
+    surface words of their analyses), and `<language>_generator_analyser`, the generator and the analyser.
+  * `apply_language/<language>_analyser_sample`, `apply_language_backward/<language>_analyser_sample`: the surface
+    words of 10000 distinct seeded random walks of the analyser, taken as for OMorFi, through the analyser, and the
+    analyser and the analyses of the same walks.
+
+The flag diacritics (`@U.Cap.Obl@`, `@P.CmpFrst.FALSE@`, ...) of `sma`, `olo` and `sje` are eliminated by foma's
+`eliminate flags` (nixpkgs foma `0.10.0alpha-unstable-2025-09-10`), which writes the transducer without them that
+allows the same paths. Not by `hfst-eliminate-flags` of HFST 3.17.3: it loses most words of `sje` (2760 of 2783
+sampled words are no longer analysed) and many analyses of `sma`. For `sma`, HFST (`hfst-compare`) finds foma's result
+equivalent to the product of the analyser with the values of its flags under HFST's semantics, built separately; for
+`olo` and `sje`, `hfst-lookup` gives the same analyses of 4901 and 18746 sampled words with and without the flags. A
+symbol of one character is its code point; the tags (`+N`, `+Sg`, `+Err/Orth`, ...) are numbered from `0x110000` in
+the order of `giella/symbols.txt`, shared by the languages. Left out: the projection of `sma` and its other
+compositions (the family has 141 MB), the larger languages, and `mdf` (Moksha), the flags of whose generator foma had
+not eliminated after several minutes. The Mata devel interpreter of automata-lib-bench takes 12 ms (`sjd`) to 2.2 s
+(`sma`) on the compositions (OpenFst 1.8.5: 5 ms to 2.3 s), 64 ms to 0.4 s on the images and preimages (25 ms to
+0.8 s), and 0.5 ms to 45 ms on the domain, range, inversion and trimming; no result is empty.
+`scripts/nft_morphology.py giella [--output DIR] [--url LANGUAGE=URL]` (with `hfst-fst2fst`, `hfst-fst2txt` and `foma`
+on the `PATH`) downloads the packages and writes the same files.
 
 ## Reductions
 

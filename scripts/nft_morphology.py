@@ -4,6 +4,7 @@
 Families (see the README):
   omorfi   OMorFi 0.9.12, the Finnish analyser and generator (HFST); needs hfst-fst2fst and hfst-fst2txt.
   trmorph  TRmorph, the Turkish analyser, built by foma, and its cascade; needs foma, make and gcc.
+  giella   GiellaLT analysers and generators of five languages (HFST); needs hfst-fst2fst, hfst-fst2txt and foma.
 
 Every input is pinned by its URL and SHA-256 and kept in --cache. The transducers are printed in the AT&T format and
 converted by att2mata.py with one symbol table per family, benchmarks/nft/<family>/symbols.txt, rewritten from scratch.
@@ -17,6 +18,7 @@ import argparse
 import csv
 import gzip
 import hashlib
+import io
 import pathlib
 import random
 import re
@@ -41,7 +43,7 @@ def require(*tools):
 
 
 def download(url, sha256, cache):
-    """The file at @p url, checked against @p sha256, downloaded once into @p cache."""
+    """The file at @p url, checked against @p sha256 unless it is None, downloaded once into @p cache."""
     path = cache / url.rsplit("/", 1)[1]
     if not path.exists():
         print("downloading", url, file=sys.stderr)
@@ -50,19 +52,32 @@ def download(url, sha256, cache):
             shutil.copyfileobj(response, out)
         partial.rename(path)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if digest != sha256:
+    if sha256 is not None and digest != sha256:
         sys.exit(f"nft_morphology: {path} has SHA-256 {digest}, expected {sha256}")
     return path
 
 
-def hfst_att(path):
-    """The transducers of the HFST file @p path, read from its AT&T form (optimized-lookup files converted first)."""
+def hfst_att(path, eliminate_flags=False):
+    """The transducers of the HFST file @p path, read from its AT&T form (optimized-lookup files converted first).
+
+    With @p eliminate_flags, foma's `eliminate flags` replaces the flag diacritics by the paths they allow."""
     att = path.with_suffix(".att")
     if not att.exists():
         tropical = path.with_suffix(".tropical.hfst")
+        printed = path.with_suffix(".hfst.att")
         subprocess.run(["hfst-fst2fst", "--format=openfst-tropical", "-i", path, "-o", tropical], check=True)
-        subprocess.run(["hfst-fst2txt", "-i", tropical, "-o", att], check=True)
+        subprocess.run(["hfst-fst2txt", "-i", tropical, "-o", printed], check=True)
         tropical.unlink()
+        lines = [line.split("\t") for line in printed.read_text(encoding="utf-8").splitlines()]
+        if eliminate_flags and any(len(fields) >= 4 and fields[2].startswith(FLAG_PREFIXES) for fields in lines):
+            # foma reads the arcs and the final states without their weights.
+            text = "".join("\t".join(fields[:4] if len(fields) >= 4 else fields[:1]) + "\n" for fields in lines)
+            printed.write_text(text, encoding="utf-8")
+            command = ["foma", "-e", f"read att {printed.name}", "-e", "eliminate flags", "-e", f"write att {att.name}"]
+            subprocess.run(command + ["-e", "exit"], cwd=path.parent, check=True, stdout=subprocess.DEVNULL)
+            printed.unlink()
+        else:
+            printed.rename(att)
     transducers = read_att(att)
     for _, arcs, _ in transducers:
         for arc in arcs:
@@ -83,8 +98,11 @@ def random_paths(transducer, count, seed, max_length=60):
         outgoing.setdefault(source, []).append((target, symbol, output))
     finals = set(finals)
     generator = random.Random(seed)
-    paths = {}
+    paths, walks = {}, 0
     while len(paths) < count:
+        walks += 1
+        if walks > 1000 * count:
+            sys.exit(f"nft_morphology: fewer than {count} distinct paths found")
         state, inputs, outputs = initial, [], []
         for _ in range(max_length):
             choices = outgoing.get(state, [])
@@ -266,7 +284,81 @@ def trmorph(output, cache):
     symbols.save()
 
 
-FAMILIES = {"omorfi": omorfi, "trmorph": trmorph}
+GIELLA_NIGHTLY = "https://apertium.projectjj.com/apt/nightly/pool/main/g/"
+# The Debian package of each language, its SHA-256, and whether all the operations are made of it or only the
+# composition of the analyser with the generator. A nightly package disappears when a newer one is built: then the
+# download fails, and --url LANGUAGE=URL takes another one, unchecked, from which the files differ.
+GIELLA = {
+    "sma": (
+        "https://apertium.projectjj.com/apt/release/pool/main/g/giella-sma/giella-sma_0.1.0~r163306-1~sid1_all.deb",
+        "f57c478a81d0c3531f77d6c9b012ff1e3d8abed0e595784462c73c52f184f804",
+        False,
+    ),
+    "olo": (
+        GIELLA_NIGHTLY + "giella-olo/giella-olo_0.2.0+g3288~adfb6248-1~sid1_all.deb",
+        "d4e4cff22711fafe246d5ff039b38ca4844a0926c766709603259aacfd725269",
+        True,
+    ),
+    "udm": (
+        GIELLA_NIGHTLY + "giella-udm/giella-udm_0.2.0+g2332~9fe368ce-1~sid1_all.deb",
+        "ae199b0c9cab61ce79d11c750f57698667095fdddc1bdbe242ac0b2749cd0564",
+        True,
+    ),
+    "sje": (
+        GIELLA_NIGHTLY + "giella-sje/giella-sje_0.2.0+g3727~15d70aeb-1~sid1_all.deb",
+        "b4185da905f28217b08d19b4e4c40be5bb7722fc87780439ca002549ab45802b",
+        True,
+    ),
+    "sjd": (
+        GIELLA_NIGHTLY + "giella-sjd/giella-sjd_0.2.0+g2487~87401a73-1~sid1_all.deb",
+        "b3b8a4fca599660208225f229f54f5afc2e0db0f3ed6f853290be066bcde4ed6",
+        True,
+    ),
+}
+
+
+def deb_extract(deb, names, directory):
+    """Extract the files @p names of the Debian package @p deb, an ar archive, into @p directory."""
+    data, offset = deb.read_bytes(), 8
+    while offset < len(data):
+        member, size = data[offset : offset + 16].decode().strip().rstrip("/"), int(data[offset + 48 : offset + 58])
+        if member.startswith("data.tar"):
+            with tarfile.open(fileobj=io.BytesIO(data[offset + 60 : offset + 60 + size])) as tar:
+                for info in tar.getmembers():
+                    if info.isfile() and info.name.rsplit("/", 1)[-1] in names:
+                        (directory / info.name.rsplit("/", 1)[-1]).write_bytes(tar.extractfile(info).read())
+        offset += 60 + size + size % 2
+    missing = [name for name in names if not (directory / name).exists()]
+    if missing:
+        sys.exit(f"nft_morphology: {deb} has no " + " ".join(missing))
+
+
+def giella(output, cache):
+    require("hfst-fst2fst", "hfst-fst2txt", "foma")
+    out = output / "giella"
+    symbols = symbol_table(out)
+    for language, (url, sha256, all_operations) in GIELLA.items():
+        deb = download(url, sha256, cache)
+        directory = cache / deb.name.removesuffix(".deb")
+        if not directory.exists():
+            directory.mkdir()
+            deb_extract(deb, ["analyser-gt-desc.hfstol", "generator-gt-norm.hfstol"], directory)
+        analyser_att = hfst_att(directory / "analyser-gt-desc.hfstol", eliminate_flags=True)
+        analyser = to_nft(analyser_att, symbols, EPSILONS)
+        generator = to_nft(hfst_att(directory / "generator-gt-norm.hfstol", eliminate_flags=True), symbols, EPSILONS)
+        write(out, f"composition/pair/{language}_analyser_generator.mata", [analyser, generator])
+        if not all_operations:
+            continue
+        write(out, f"projection/{language}_analyser.mata", [analyser])
+        write(out, f"composition/pair/{language}_generator_analyser.mata", [generator, analyser])
+        paths = random_paths(analyser_att[0], 10000, seed=1)
+        surfaces, analyses = [inputs for inputs, _ in paths], [outputs for _, outputs in paths]
+        write(out, f"apply_language/{language}_analyser_sample.mata", [trie(surfaces, symbols), analyser])
+        write(out, f"apply_language_backward/{language}_analyser_sample.mata", [analyser, trie(analyses, symbols)])
+    symbols.save()
+
+
+FAMILIES = {"omorfi": omorfi, "trmorph": trmorph, "giella": giella}
 
 
 def main():
@@ -283,8 +375,20 @@ def main():
         default=pathlib.Path(tempfile.gettempdir()) / "nft-morphology",
         help="the directory of the downloads and intermediate files",
     )
+    parser.add_argument(
+        "--url",
+        action="append",
+        default=[],
+        metavar="LANGUAGE=URL",
+        help="another package of a GiellaLT language, not checked against the pinned SHA-256",
+    )
     parser.add_argument("family", nargs="+", choices=FAMILIES)
     args = parser.parse_args()
+    for override in args.url:
+        language, _, url = override.partition("=")
+        if language not in GIELLA or not url:
+            parser.error(f"--url {override}: expected LANGUAGE=URL with LANGUAGE one of " + " ".join(GIELLA))
+        GIELLA[language] = (url, None, GIELLA[language][2])
     args.cache.mkdir(parents=True, exist_ok=True)
     for family in args.family:
         FAMILIES[family](args.output, args.cache)
