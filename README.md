@@ -120,6 +120,8 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `apertium/`: the morphological analysers, generators and bilingual dictionaries of seven
     [Apertium](https://apertium.org/) language pairs, their compositions along the translation pipeline and lookups
     of sampled words (see [Apertium dictionaries](#apertium-dictionaries)).
+  * `kleenex/`: the transducers of the 52 text transformations of the Kleenex benchmark suite (see
+    [Kleenex NFTs](#kleenex-nfts)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -273,6 +275,64 @@ The files are derived from the dictionaries of the packages, which are under the
 in `benchmarks/nft/apertium/LICENSE`; `COPYRIGHT` holds the copyright notices of the packages. Regenerate the family
 with `scripts/fetch_nft_apertium.py [--output DIR] [--cache DIR]` (needs `lt-print` of lttoolbox 3.8.2, e.g.
 `nix shell nixpkgs#lttoolbox`): it downloads the packages, checks their sha256 and writes the same files.
+
+### Kleenex NFTs
+
+`benchmarks/nft/kleenex` holds the nondeterministic transducers of the programs of
+[Kleenex](https://github.com/diku-kmc/kleenexlang) (Grathwohl, Henglein, Rasmussen, Søholm, Tørholm: Kleenex:
+Compiling Nondeterministic Transducers to Deterministic Streaming Transducers, POPL 2016), commit `3e84f79`
+(2024-10), MIT license (copied to `LICENSE`): the 52 programs of `bench/kleenex/src`, real text transformations such as
+`csv2json`, `json2csv`, `apache_log`, `iso_datetime_to_json`, `markdown2html`, `ini2json`, `url`, `irc`, the Issuu
+JSON-to-SQL and JSON-to-text programs, `thousand_sep`, `rot13`, the `drex_*` transformations of DReX (Alur, D'Antoni,
+Raghothaman, POPL 2015), and small pathological ones (`patho1`, `patho2`, `worstcase`, `aaa`). `kexc visualize
+--visstage transducer` exports the transducer Kleenex compiles a program to before determinizing it into a streaming
+string transducer; the files are its byte-level 2-level NFTs:
+
+  * symbols are bytes `0..255`; a predicate, a set of byte ranges, is one transition per byte, and an output is a
+    byte, written by an epsilon transition when no byte is read;
+  * Kleenex orders the alternatives of a program (greedy, left-most parse) by the order of the epsilon transitions;
+    the order is dropped, so the NFT is the ambiguous relation of all the parses of an input, not the function Kleenex
+    computes;
+  * a program with registers (`x@t`, `!x`, `[x <- ...]`, 14 of the 61 NFTs: `sort_ab`, `swap_lines`, `drex_rev-dict`,
+    `drex_swap-bibtex`, `drex_align-bibtex`, `doc_comments`, `jix_responsetime`, `mitm`, `worstcase`, and stages of
+    `markdown2html` and `dna_regex_noalias_2`) is not a rational transformation; its NFT writes the register actions
+    `<push>`, `<pop.x>` and `<wr.x>` as output symbols, which the streaming transducer would execute, numbered from
+    `0x110000` by `symbols.txt` (one line per symbol, the first `0x110000`). No input reads them, so in a composition
+    only the runs of such a stage that write no action continue to the next one.
+
+Each program is in `projection`, a pipeline (`start: a >> b`) one file per stage, `<program>_<stage>`. The inputs of
+`apply_literal` are whole lines of at most 1, 4 and 16 KiB of the sample inputs in the Kleenex repository's `test/data`
+(from which `make generate-test-data` generates its large benchmark inputs; the small ones repeated, the DNA sequences
+in lines of 60 symbols, `ini2json` reading the start of PHP's `php.ini`, `markdown2html` the markdown sample and the
+repository's `README.md`), Kleenex programs for the two syntax highlighters, inputs written after the comments of a few
+programs (an HTML form, a web request, a Jobindex log line, text with smileys), random words for the `a`/`b` programs,
+random records in the format of the Issuu sample (whose data is under CC BY-NC-SA 4.0, so not copied), and, for
+`json2csv` and `json_project1`, the output of `csv2json` (`kexc simulate`) on the CSV inputs, up to 48 KB; `_<n>` is
+the length of the input in bytes. `composition/sequence` holds the four pipelines (`dna_regex_noalias`,
+`dna_regex_noalias_2`, `ini2json`, `markdown2html`) alone and after their inputs, and `csv2json`, `json_project1`,
+`json2csv` likewise; `composition/pair` holds the programs one of which reads the output of the other: `csv2json` or
+`csv2json_nows` and `json2csv` both ways (the identity on CSV by `json2csv.kex`), `csv2json` and `json_project1`,
+`json_project1` and `json2csv`. Left out is `drex_align-bibtex` then `drex_swap-bibtex`, suggested by
+`drex_align-bibtex.kex`: `align` writes its whole output through registers, so the composition is empty.
+`apply_language` is left out: the programs have no language operands of their own, and their domains and ranges are
+what `projection` computes.
+
+The NFTs have 10 to 9672 states (median 537). The NFT interpreter of automata-lib-bench with Mata devel (2026-12,
+`mata-nft`) and OpenFst 1.8.5 agree on the emptiness of every result (all are non-empty) and finish each file in 60 s at
+8 GiB, but for `composition/sequence/dna_regex_noalias_2_16369`, which OpenFst composes in 4.4 s and Mata does not in
+60 s, kept as a hard case. The time of the operation in Mata:
+
+  * `projection` (61 files): domain, range, inversion and trimming take 0.5 µs to 1.4 ms (median 23 to 64 µs);
+    the files are the models themselves, kept although small;
+  * `apply_literal` (133): 66 µs to 0.36 s, median 10 ms (`rot13_9942` the longest);
+  * `composition/pair` (6): 1.7 ms to 8.9 ms, median 3 ms;
+  * `composition/sequence` (19): 2.9 ms to 27 s, median 0.57 s of the 18 Mata finishes (`dna_regex_noalias_2_4047`
+    27 s, `dna_regex_noalias_2_997` 7 s, `ini2json_16341` 6.6 s).
+
+The family takes 60 MB. To regenerate it, build `kexc` with `nix build --impure --file scripts/kexc.nix` (GHC 9.12 of
+nixpkgs 2026-11, the version bounds of the cabal files lifted; the build writes `.dot` without the graph layout, which
+takes minutes on the larger transducers) and run `scripts/convert_nft_kleenex.py [--output DIR] [--work DIR]` with it
+and graphviz's `dot` on `PATH`; the script downloads the pinned commit and checks its sha256.
 
 ## Reductions
 
