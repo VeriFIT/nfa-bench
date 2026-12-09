@@ -129,6 +129,9 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `wetext/`: the text normalization grammars of NVIDIA NeMo, as shipped by wetext (see [Text normalization
     grammars](#text-normalization-grammars)).
   * `sms2fr/`: Vcsn's models of the normalization of French SMS (see [SMS to French](#sms-to-french)).
+  * `rmc/`: the transducers of regular model checking benchmarks (parameterised systems, cache coherence protocols,
+    games), converted from the explicit benchmark suites of dodo, safety-prover, autosat, lstar-psynth and ARMC (see
+    [Regular model checking](#regular-model-checking)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -537,6 +540,81 @@ The 16 files take 132 MB. Mata (`mata-nft`, automata-lib-bench, devel) takes for
 
 Regenerate with `scripts/sms2fr_to_mata.py [--output DIR] [--cache DIR]` (OpenFst's `fstcompile`, `fstprune`,
 `fstconnect` and `fstprint` on `PATH`); it downloads the pinned files and checks their sha256.
+
+### Regular model checking
+
+`benchmarks/nft/rmc/<source>` holds the transducers of regular model checking problems: a configuration of a
+parameterised system is a word, one letter per process, a set of initial configurations Init and sets of bad (or final)
+configurations are NFAs, and one step of the system is a length-preserving transducer T. The sources, each pinned to a
+commit:
+
+  * `dodo`: the 30 models of dodo (Esparza, Raskin, Welzel: *Regular Model Checking Upside-Down: An Invariant-Based
+    Approach*, CONCUR 2022; Czerner, Esparza, Krasotin, Welzel-Mohr: *Computing Inductive Invariants of Regular
+    Abstraction Frameworks*, CONCUR 2024, [arXiv:2404.10752](https://arxiv.org/abs/2404.10752)), whose
+    [original](https://gitlab.lrz.de/i7/dodo) (MIT) writes letters as regular expressions; converted from the
+    explicit JSON copy in [abstracton](https://github.com/bruderjakob17/abstracton) `benchmarks/dodo` (commit
+    `9f6fa7e`, MIT). Bad sets: the named properties, and `deadlock`.
+  * `safety-prover`: the 20 models of [safety-prover](https://github.com/ericpony/safety-prover) (commit `2315ea9`,
+    GPL-3.0; Chen, Hong, Lin, Rümmer: *Learning to Prove Safety over Parameterised Concurrent Systems*, FMCAD 2017),
+    blocks `Initial`, `Transition`, `Bad`.
+  * `autosat-liveness`, `autosat-fairness`, `autosat-symmetry`: [autosat](https://github.com/uuverifiers/autosat)
+    (commit `a85cd34`, GPL-3.0). `LivenessProver/benchmarks` (Lin, Rümmer: *Liveness of Randomised Parameterised
+    Systems under Arbitrary Schedulers*, CAV 2016) and `Fairness/benchmarks` (Lengál, Lin, Majumdar, Rümmer: *Fair
+    Termination for Parameterized Probabilistic Concurrent Systems*, TACAS 2017): initial configurations `I0`, final
+    configurations `F` (the bad set `final`), and a round of the scheduler `P1` followed by the process `P2`; T is
+    their composition. `SymmetryProver` (Lin, Nguyen, Rümmer, Sun: *Regular Symmetry Patterns*, VMCAI 2016):
+    `systemTransitions` as T, and `validConfigurations` as Init where given.
+  * `lstar-psynth-games`: the safety games of [lstar-psynth](https://github.com/lstarsynth/lstar-psynth) (commit
+    `99d09c2`, GPL-3.0; Markgraf, Hong, Lin, Najib, Neider: *Parameterized Synthesis with Safety Properties*, APLAS
+    2020), `SafetyProver/benchmarks-safety-games`: blocks `Initial`, `Transition` (the moves of both players) and
+    `Bad`; the player blocks `P0` and `P1`, sets of configurations, are not used.
+  * `armc`: the examples of [ARMC](https://github.com/matejchalk/ARMC) (commit `f01f843`, MIT), an abstract regular
+    model checker by Matej Chalk, in the Timbuk format with symbolic labels (`in{..}`, `not_in{..}`, the identity
+    `@P/@P`), expanded to letters: `init.tmb`, `tau.tmb` (for `szymanski-bad`, the union of its `t*.tmb`), `bad.tmb`.
+
+Per model, in the layout of the other families:
+
+  * `apply_language/<model>`: Init and T, the post-image of Init;
+  * `apply_language_backward/<model>_<set>`: T and a bad (final) set, its pre-image;
+  * `composition/pair/<model>`: T with itself, and `<model>_p1p2`: `P1` with `P2` (autosat);
+  * `composition/sequence/<model>_k<k>`: T composed `k` times, for three `k` per model, chosen from the time of the
+    mata NFT interpreter of automata-lib-bench (`mata-nft`, Mata devel of 2026-12) on `k` = 2 to 8, 10, 12, 16, 20,
+    24, 32, ... up to 1024 or 3 MB: the first `k` taking 1 ms, the `k` closest to 0.1 s and the last `k` under 20 s
+    (fewer where they coincide);
+  * `projection/<model>`: T.
+
+The models are small (T has 3 to 135 states); the files of the single operations are kept although most take mata
+microseconds, as they are the real models of the sources, and the `k`-fold sequences give the load. Edges reading
+nothing on both tapes (the unlabelled edges of the block format, `/` in Timbuk) are removed by an epsilon closure, so
+every pair reads one letter on each tape, and the automata are trimmed. Only the ARMC models `abp`, `bakery` and `pds`
+have pairs with epsilon on one tape (`a/` or `/a`), and are not length-preserving. A letter of one character is its
+code point; every other letter (`bot`, `toph`, `I000FFF`, `0011`, ...) is numbered from `0x110000` through one symbol
+table for all of `rmc`, `benchmarks/nft/rmc/symbols.txt`.
+
+818 files, 17 MB: per source `dodo` 241, `safety-prover` 140, `lstar-psynth-games` 135, `autosat-fairness` 108,
+`autosat-liveness` 91, `armc` 56, `autosat-symmetry` 47; per operation `composition/sequence` 323,
+`apply_language_backward` 146, `composition/pair` 135, `projection` 108, `apply_language` 106. Every file parses in
+`mata-nft` and the OpenFst 1.8.5 interpreter, and their emptiness results agree on every file both finish (60 s,
+8 GiB); the results are all non-empty but 19 preimages. Mata's operation times: `composition/sequence` 0.7 ms to 19 s
+(median 84 ms, 95 files over 1 s), on which OpenFst times out on 3 (mata: 0.7 s, 8 s, 12 s); `composition/pair` 2 µs
+to 33 ms (median 28 µs); `apply_language_backward` 2 µs to 0.9 ms; `apply_language`, `domain` and `range` of
+`projection` under 0.1 ms.
+
+Left out: files identical to one of another model or source (the `icalp-` copies in dodo, autosat's liveness `burns`
+and `szymanski`, the copies of safety-prover's models, ...; the script prints them), the 10 empty `deadlock`
+properties of dodo's deadlock-free models, the 23 Fairness benchmarks without a `P1` block (they give an `Enabled`
+automaton instead, from which autosat's `Fairness/fair/fair_encode.py` synthesises `P1` and rewrites `P2`), the
+Fairness `*.solution` outputs, SymmetryProver's `input/Herman.txt` (its accepting states `2, 5` are no states of the
+automaton; `paper_examples/Herman.txt`, of the same protocol, is kept), lstar-psynth's `chomp.txt` (its `Transition`
+block breaks off after `si ->`) and `backup.txt` (`Bad` blocks only), and the directories of lstar-psynth that copy
+others: `SafetyProver/benchmarks` (safety-prover), `benchmarks-paper` (games of `benchmarks-safety-games`) and
+`benchmarks-liveness` (autosat's Israeli-Jalfon with renamed letters).
+
+Licenses: the files of `safety-prover`, `autosat-*` and `lstar-psynth-games` are derived from GPL-3.0 sources and are
+under the GPL-3.0; those of `dodo` and `armc` under the MIT license of their source. Each directory holds the
+`LICENSE` of its source. They are written by `scripts/convert_nft_rmc.py [--output DIR] [--cache DIR]` (Python 3
+standard library only), which downloads the pinned tarballs of the sources from GitHub, checks their sha256, and
+writes the same files on every run.
 
 ## Reductions
 
