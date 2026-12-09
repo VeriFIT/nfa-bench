@@ -122,6 +122,7 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
     of sampled words (see [Apertium dictionaries](#apertium-dictionaries)).
   * `kleenex/`: the transducers of the 52 text transformations of the Kleenex benchmark suite (see
     [Kleenex NFTs](#kleenex-nfts)).
+  * `omorfi/`: the Finnish morphological analyser and generator of OMorFi (see [OMorFi](#omorfi)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -333,6 +334,38 @@ The family takes 60 MB. To regenerate it, build `kexc` with `nix build --impure 
 nixpkgs 2026-11, the version bounds of the cabal files lifted; the build writes `.dot` without the graph layout, which
 takes minutes on the larger transducers) and run `scripts/convert_nft_kleenex.py [--output DIR] [--work DIR]` with it
 and graphviz's `dot` on `PATH`; the script downloads the pinned commit and checks its sha256.
+
+### OMorFi
+
+`benchmarks/nft/omorfi` holds the transducers of OMorFi, the open morphology of Finnish (Tommi A. Pirinen:
+Development and Use of Computational Morphology of Finnish in the Open Source and Open Science Era: Notes on
+Experiences with Omorfi Development, SKY Journal of Linguistics 28, 2015, pp. 381-393;
+<https://github.com/flammie/omorfi>), from its release 0.9.12, `omorfi-hfst-models-0.9.12.tar.xz` (SHA-256
+`3125fbc1…0b1ecf`). OMorFi is licensed under the GNU GPL version 3 (not later), so are these files: the license is
+`omorfi/COPYING`. Two HFST transducers are used: `omorfi.analyse.hfst`, the analyser from surface words to analyses
+such as `[WORD_ID=talo][UPOS=NOUN][NUM=SG][CASE=INE]` (124042 states, 267517 arcs), and `omorfi.generate.hfst`, the
+generator from analyses to surface words (555144 states, 1238250 arcs). Neither has flag diacritics nor identity or
+unknown symbols; weights are dropped.
+
+  * `projection/analyse`: the analyser.
+  * `composition/pair`: `analyse_generate`, the analyser and the generator (surface words to the surface words of the
+    same analyses), and `generate_analyse`, the generator and the analyser (analyses to analyses).
+  * `apply_language/analyse_frequent`: the 10000 most frequent lemmas of Yle Uutisten taajuussanakirja (Daniel
+    Radice, CC BY 4.0, <https://github.com/danradice/taajuussanasto>, commit `ee1f617`,
+    `frequency_dicts/taajuussanakirja_top10000.csv`; derived from the Yle Finnish News Archive 2011-2024, © Yle, CC BY
+    4.0, and the Kotus Nykysuomen sanalista, © Kotus, CC BY 4.0) as a trie, through the analyser.
+  * `apply_language_backward/analyse_sample`: the analyser and a trie of 10000 analyses, the outputs of distinct
+    seeded random walks of the analyser that take every outgoing arc of a state, and stopping in a final state, with
+    the same probability. Their preimage is the surface words with those analyses.
+
+A symbol of one character is its code point; the tags, multichar symbols such as `[UPOS=NOUN]`, are numbered from
+`0x110000` in the order of `omorfi/symbols.txt`. The attribution of the word list is in `omorfi/NOTICE`. Left out, for
+the size of the family (148 MB): the spell-checking acceptor and the other analysers and generators of the release, a
+second `apply_language` of sampled surface words, and the generator alone. The Mata devel interpreter of
+automata-lib-bench (2026-12) takes 6.5 s and 7.3 s on the compositions (OpenFst 1.8.5: 1.2 s and 18 s), 0.15 s on the
+image and 0.6 s on the preimage, and 0.02 to 0.07 s on the domain, range, inversion and trimming of the analyser; no
+result is empty. `scripts/nft_morphology.py omorfi [--output DIR]` (with `hfst-fst2fst` and `hfst-fst2txt` on the
+`PATH`) downloads the inputs and writes the same files to `DIR/omorfi`, by default `benchmarks/nft/omorfi`.
 
 ## Reductions
 
