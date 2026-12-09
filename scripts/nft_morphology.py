@@ -2,7 +2,8 @@
 """Download morphological analysers and convert them to the NFT benchmarks of benchmarks/nft/<family>.
 
 Families (see the README):
-  omorfi  OMorFi 0.9.12, the Finnish analyser and generator (HFST); needs hfst-fst2fst and hfst-fst2txt.
+  omorfi   OMorFi 0.9.12, the Finnish analyser and generator (HFST); needs hfst-fst2fst and hfst-fst2txt.
+  trmorph  TRmorph, the Turkish analyser, built by foma, and its cascade; needs foma, make and gcc.
 
 Every input is pinned by its URL and SHA-256 and kept in --cache. The transducers are printed in the AT&T format and
 converted by att2mata.py with one symbol table per family, benchmarks/nft/<family>/symbols.txt, rewritten from scratch.
@@ -14,9 +15,11 @@ usage: nft_morphology.py [--output DIR] [--cache DIR] FAMILY...
 
 import argparse
 import csv
+import gzip
 import hashlib
 import pathlib
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -170,7 +173,100 @@ def omorfi(output, cache):
     symbols.save()
 
 
-FAMILIES = {"omorfi": omorfi}
+TRMORPH_COMMIT = "fbceb1133fbdc51bd63693d448b7cb75672e2256"
+TRMORPH_URL = f"https://codeload.github.com/coltekin/TRmorph/tar.gz/{TRMORPH_COMMIT}"
+TRMORPH_SHA256 = "a65ea5c5221965287ca1e7d169655e9365fa43bdf52ed9121d2a982059a6b041"
+
+
+def foma_sigma(path):
+    """The alphabet of the foma network saved in @p path, without foma's special symbols."""
+    lines = gzip.open(path, "rt", encoding="utf-8").read().split("\n")
+    names = {line.split(" ", 1)[1] for line in lines[lines.index("##sigma##") + 1 : lines.index("##states##")]}
+    return names - SPECIAL_SYMBOLS - {"@_EPSILON_SYMBOL_@"}
+
+
+def expand_identity(transducer, sigma, alphabet):
+    """@p transducer with each `?:?` arc of foma replaced by the arcs `x:x` of every symbol x of @p alphabet outside
+    its own alphabet @p sigma: the symbols `?` stands for when it is composed with transducers over @p alphabet."""
+    initial, arcs, finals = transducer
+    others = [name for name in alphabet if name not in sigma]
+    expanded = []
+    for arc in arcs:
+        if arc[2:] == ("@_IDENTITY_SYMBOL_@", "@_IDENTITY_SYMBOL_@"):
+            expanded.extend((arc[0], arc[1], name, name) for name in others)
+        elif set(arc[2:]) & SPECIAL_SYMBOLS:
+            sys.exit(f"nft_morphology: the arc {arc} has an unknown symbol, which the conversion does not handle")
+        else:
+            expanded.append(arc)
+    return initial, expanded, finals
+
+
+def inverse(transducer):
+    initial, arcs, finals = transducer
+    return initial, [(source, target, output, symbol) for source, target, symbol, output in arcs], finals
+
+
+def trmorph(output, cache):
+    require("foma", "make", "gcc")
+    archive = download(TRMORPH_URL, TRMORPH_SHA256, cache)
+    source = cache / f"TRmorph-{TRMORPH_COMMIT}"
+    if not (source / "trmorph.fst").exists():
+        with tarfile.open(archive) as tar:
+            tar.extractall(cache, filter="data")
+        shutil.copy(source / "options.h-default", source / "options.h")
+        subprocess.run(["make", "trmorph.fst"], cwd=source, check=True, stdout=subprocess.DEVNULL)
+    # The analyser is the composition of a cascade: the lexicon between two filters, then the rules.
+    script = (source / "analyzer.cpp.xfst").read_text(encoding="utf-8")
+    cascade = [part.strip() for part in re.search(r"define analyzer(.*?);", script, re.S)[1].split(".o.")]
+    export = [script[: script.index("clear stack")]]
+    for index, part in enumerate(cascade):
+        name = f"cascade{index:02d}"
+        export.append(f"regex {part};\nwrite att {name}.att\nsave stack {name}.foma\nclear stack\n")
+    export.append("load stack trmorph.fst\nwrite att trmorph.att\n")
+    (source / "export.xfst").write_text("".join(export), encoding="utf-8")
+    subprocess.run(["foma", "-q", "-f", "export.xfst"], cwd=source, check=True, stdout=subprocess.DEVNULL)
+    sigmas = [foma_sigma(source / f"cascade{index:02d}.foma") for index in range(len(cascade))]
+    alphabet = sorted(set().union(*sigmas))
+    steps = [
+        expand_identity(read_att(source / f"cascade{index:02d}.att")[0], sigma, alphabet)
+        for index, sigma in enumerate(sigmas)
+    ]
+    # foma must find the composition of the expanded cascade equivalent to the analyser.
+    check = []
+    for index, (_, arcs, finals) in enumerate(steps):
+        lines = ["\t".join(arc) for arc in arcs] + finals
+        (source / f"expanded{index:02d}.att").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        check.append(f"read att expanded{index:02d}.att\ndefine Step{index};\n")
+    check.append("regex " + " .o. ".join(f"Step{index}" for index in range(len(steps))) + ";\n")
+    check.append("load stack trmorph.fst\ntest equivalent\n")
+    (source / "check.xfst").write_text("".join(check), encoding="utf-8")
+    result = subprocess.run(["foma", "-f", "check.xfst"], cwd=source, check=True, capture_output=True, text=True)
+    if "1 (1 = TRUE" not in result.stdout:
+        sys.exit("nft_morphology: the expanded cascade of TRmorph is not equivalent to trmorph.fst")
+    analyzer_att = read_att(source / "trmorph.att")[0]
+
+    out = output / "trmorph"
+    symbols = symbol_table(out)
+    analyzer = to_nft([analyzer_att], symbols, EPSILONS)
+    analyzer_inverse = to_nft([inverse(analyzer_att)], symbols, EPSILONS)
+    write(out, "composition/sequence/analyzer.mata", [to_nft([step], symbols, EPSILONS) for step in steps])
+    write(out, "projection/analyzer.mata", [analyzer])
+    write(out, "composition/pair/analyzer_inverse.mata", [analyzer, analyzer_inverse])
+    write(out, "composition/pair/inverse_analyzer.mata", [analyzer_inverse, analyzer])
+    # The tests of TRmorph: `A;A;surface;analysis` and `G;A;analysis;surface` are expected to be accepted.
+    tests = []
+    for path in sorted((source / "test").glob("*.test")):
+        tests.extend(line.split(";") for line in path.read_text(encoding="utf-8").splitlines())
+    analyses = [list(fields[2]) for fields in tests if len(fields) >= 4 and fields[:2] == ["G", "A"]]
+    surfaces = [list(fields[2]) for fields in tests if len(fields) >= 4 and fields[:2] == ["A", "A"]]
+    write(out, "apply_language/analyzer_tests.mata", [trie(analyses, symbols), analyzer])
+    write(out, "apply_language_backward/analyzer_tests.mata", [analyzer, trie(surfaces, symbols)])
+    surfaces = [outputs for _, outputs in random_paths(analyzer_att, 4000, seed=1, max_length=120)]
+    write(out, "apply_language_backward/analyzer_sample.mata", [analyzer, trie(surfaces, symbols)])
+    symbols.save()
+
+
+FAMILIES = {"omorfi": omorfi, "trmorph": trmorph}
 
 
 def main():

@@ -123,6 +123,8 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
   * `kleenex/`: the transducers of the 52 text transformations of the Kleenex benchmark suite (see
     [Kleenex NFTs](#kleenex-nfts)).
   * `omorfi/`: the Finnish morphological analyser and generator of OMorFi (see [OMorFi](#omorfi)).
+  * `trmorph/`: the Turkish morphological analyser TRmorph and the cascade of transducers it is composed of (see
+    [TRmorph](#trmorph)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -366,6 +368,42 @@ automata-lib-bench (2026-12) takes 6.5 s and 7.3 s on the compositions (OpenFst 
 image and 0.6 s on the preimage, and 0.02 to 0.07 s on the domain, range, inversion and trimming of the analyser; no
 result is empty. `scripts/nft_morphology.py omorfi [--output DIR]` (with `hfst-fst2fst` and `hfst-fst2txt` on the
 `PATH`) downloads the inputs and writes the same files to `DIR/omorfi`, by default `benchmarks/nft/omorfi`.
+
+### TRmorph
+
+`benchmarks/nft/trmorph` holds the transducers of TRmorph, a morphological analyser of Turkish (Çağrı Çöltekin: A
+Freely Available Morphological Analyzer for Turkish, LREC 2010; A Set of Open Source Tools for Turkish Natural Language
+Processing, LREC 2014; <https://github.com/coltekin/TRmorph>), commit `fbceb11` (2018-12), the GitHub archive of
+which has SHA-256 `a65ea5c5…a6b041`. TRmorph is under the MIT license, kept in `trmorph/LICENSE`. It is built with
+`make trmorph.fst` and the default options (`options.h-default`) by foma (nixpkgs, `0.10.0alpha-unstable-2025-09-10`):
+two filters of the analyses, then its lexicon (lexc, flag diacritics eliminated), then 39 rewrite rules, composed
+(`analyzer.xfst`). The analyser maps an analysis such as `kitap<N><pl>` to its surface forms (`kitaplar`, `Kitap'lar`,
+...; 199995 states, 463870 arcs); a tag is a sequence of characters.
+
+  * `composition/sequence/analyzer`: the 42 transducers of the cascade, whose composition is the analyser: the
+    build step itself.
+  * `projection/analyzer`: the analyser.
+  * `composition/pair`: `analyzer_inverse`, the analyser and its inverse (analyses to the analyses of the same
+    surface forms), and `inverse_analyzer`, the inverse and the analyser (surface forms to the surface forms of the
+    same analyses).
+  * `apply_language/analyzer_tests`, `apply_language_backward/analyzer_tests`: the 241 analyses of the generation
+    tests of TRmorph (`test/*.test`, `G;A`) through the analyser, and the analyser and the 641 surface forms of its
+    analysis tests (`A;A`).
+  * `apply_language_backward/analyzer_sample`: the analyser and the surface forms of 4000 distinct seeded random walks
+    of it, taken as for OMorFi.
+
+The transducers of the cascade use `?` for any symbol outside their alphabet. The AT&T form writes it as
+`@_IDENTITY_SYMBOL_@`, which is expanded here into the identity of every symbol of the cascade (314 symbols, the union
+of the alphabets foma keeps with each network) outside the alphabet of that transducer. foma (`test equivalent`) finds
+the composition of the expanded cascade equivalent to `trmorph.fst`. A symbol of one character is its code point; the
+others (internal symbols such as `@MB` and `^sFRV`) are numbered from `0x110000` in the order of
+`trmorph/symbols.txt`. Left out, for the size of the family (148 MB): an `apply_language` of sampled analyses, and the
+other tools of TRmorph (segmenter, stemmer, guesser). The rules alone, without the lexicon, are not given: foma had not
+composed them after 5 minutes. The Mata devel interpreter of automata-lib-bench takes 9 s on the cascade (OpenFst
+1.8.5: 6 to 7 s), 20 to 34 s and 1.3 to 1.6 s on the compositions (36 to 44 s and 1.6 to 1.8 s), 15 ms and 32 ms on the
+tests (4 ms and 18 ms), 0.9 s on the sampled preimage (1.5 s), and 0.04 to 0.14 s on the domain, range, inversion and
+trimming (two runs); no result is empty. `scripts/nft_morphology.py trmorph [--output DIR]` (with `foma`, `make` and
+`gcc` on the `PATH`) downloads TRmorph, builds it, checks the expansion of `?` with foma and writes the same files.
 
 ## Reductions
 
