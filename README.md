@@ -102,7 +102,7 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
 
 ## NFTs
 
-`benchmarks/nft/` contains NFTs (transducers) from three sources:
+`benchmarks/nft/` contains NFTs (transducers) from these sources:
 
   * the operands of the transducer operations performed when solving string constraints with `str.replace` and
     `str.replace_all`, 2-level NFTs from
@@ -117,6 +117,9 @@ Another four are from <a href="https://arxiv.org/abs/1708.09073">[arXiv'17]</a>.
     some have more than two levels;
   * `parametric/`: generated families that scale the alphabet, the nondeterminism, composition chains and the size of
     the languages (see [Parametric NFTs](#parametric-nfts)).
+  * `apertium/`: the morphological analysers, generators and bilingual dictionaries of seven
+    [Apertium](https://apertium.org/) language pairs, their compositions along the translation pipeline and lookups
+    of sampled words (see [Apertium dictionaries](#apertium-dictionaries)).
 
 Each family has a directory per operation, and each file holds the operands of one operation as consecutive
 `@NFT-explicit` sections. Level 0 is the input track, level 1 the output track. A literal or a language operand is
@@ -205,6 +208,71 @@ seconds on: the instance from which mata (`v1.32.45-dev.333`) takes over 1 s is 
 
 The emptiness of every result is `false` but for the compositions `nth_from_end/composition/pair/*_self`, the preimages
 `nth_from_end/apply_language_backward/*_one` and `language_size/apply_language_backward/*_pattern`.
+
+### Apertium dictionaries
+
+`benchmarks/nft/apertium` holds the lttoolbox transducers of the rule-based machine translation platform Apertium
+(M. L. Forcada et al., *Apertium: a free/open-source platform for rule-based machine translation*, Machine Translation
+25(2), 2011, [doi:10.1007/s10590-011-9090-0](https://doi.org/10.1007/s10590-011-9090-0)), from the release Debian
+packages of <https://apertium.projectjj.com/apt/release/pool/main/a/>, one translation direction per pair:
+
+| file prefix | direction | package version |
+|---|---|---|
+| `afr-nld_afr-nld` | Afrikaans → Dutch (West Germanic) | `apertium-afr-nld_0.3.0-5~sid1` |
+| `crh-tur_tur-crh` | Turkish → Crimean Tatar (Turkic) | `apertium-crh-tur_0.3.0-2~sid1` |
+| `ind-zlm_ind-zlm` | Indonesian → Malay (Austronesian) | `apertium-ind-zlm_0.1.2-2~sid1` |
+| `kaz-tat_tat-kaz` | Tatar → Kazakh (Turkic, Cyrillic) | `apertium-kaz-tat_0.2.1-1~sid1` |
+| `mkd-bul_mkd-bul` | Macedonian → Bulgarian (South Slavic, Cyrillic) | `apertium-mkd-bul_0.2.1-1~sid1` |
+| `mlt-ara_mlt-ara` | Maltese → Arabic (Semitic, Latin to Arabic script) | `apertium-mlt-ara_0.2.1-1~sid1` |
+| `urd-hin_urd-hin` | Urdu → Hindi (Indo-Aryan, Perso-Arabic to Devanagari) | `apertium-urd-hin_0.1.0~r64379-1~sid1` |
+
+Each direction `<src>-<tgt>` of a package has an analyser `<src>-<tgt>.automorf.bin` (surface form of `<src>` to
+lemma and tags, `house` to `house<n><sg>`), a bilingual dictionary `.autobil.bin` (analysis of `<src>` to analyses of
+`<tgt>`) and a generator `.autogen.bin` (analysis of `<tgt>` to surface form); `lt-print -H` prints them in AT&T and
+`scripts/att2mata.py` converts them, the sections of a dictionary (standard, `inconditional`, `postblank`, ...) as one
+NFT with several initial states. Each file name starts with the prefix of the table.
+
+  * `projection`: `_automorf`, the analyser, and `_autogen`, the generator of `<tgt>` (the analysers have 4155 to
+    28976 states and 11853 to 53029 transitions in OpenFst).
+  * `composition/pair`: `_morf_gen`, the analyser then the generator of `<src>` from the reverse direction of the
+    package (surface form to surface form: the analysis and regeneration of a word); `_morf_bil`, the analyser then the
+    bilingual dictionary (lexical transfer). The analyser's tags are those the generator reads but for the compounding
+    marks `<compound-R>` and `<compound-only-L>` of the Afrikaans analyser; the generators read a few more.
+  * `composition/sequence`: `_translate`, the analyser, the bilingual dictionary and the generator of `<tgt>`: the
+    lexical part of the translation pipeline, without tagger, structural transfer and the other text steps between
+    them; e.g. Afrikaans `honde` becomes Dutch `honden`, as `lt-proc` with the three dictionaries gives.
+  * `apply_language`: `_words<N>`, a trie of `N` surface forms sampled from the analyser's input side, then the
+    analyser (analysing the words).
+  * `apply_language_backward`: `_analyses<N>`, the analyser, then a trie of `N` analyses sampled from its output side
+    (the preimage generates their surface forms).
+
+`lt-proc -b` copies the tags of the input that the matching bilingual entry does not list (`dog<n><pl>` to
+`perro<n><GD><pl>` by the entry `dog<n>` to `perro<n><GD>`). The bilingual dictionaries model that with one more final
+state, entered from every final state and looping over every tag (`<...>`) of the analyser's output, each as an
+identity pair; the model can also copy a tag that a longer entry translates. Left out is what `lt-proc` and the
+pipeline do around the transducers: case folding of the input, lemma queues (`#`) and joined analyses (`+`)
+split by `apertium-pretransfer`, and the rules of structural transfer, so tags such as `<GD>` that transfer resolves
+stop the `_translate` relation for such words. Words are sampled by random walks from the initial states (at a final
+state, stopping is one more choice besides each outgoing arc; at most 64 arcs), with fixed seeds; `N` = 1000, and
+10000 for `urd-hin` (also 1000) and `kaz-tat` (only 10000).
+
+Symbols: a character is its code point, every other symbol (tags, `<compound-R>`, ...) is numbered from `0x110000`
+by `benchmarks/nft/apertium/symbols.txt`, in the order the script first meets them, shared by every file of the
+family. Epsilon is `@0@` in lttoolbox's output and `<eps>` here; weights are dropped.
+
+Left out: the other pairs and directions, for the size (with 1000 sampled words, one direction takes 8 to 39 MB
+here, as every file repeats its whole dictionaries; the directions of `eng-spa` take 55 and 76 MB); pairs whose
+analyser is an HFST transducer (`sme-nob`); `autolex`, `autopgen`, `autoseq` and the transfer rules, which are not plain
+lookups. The emptiness of every result is `false`, the same in mata and OpenFst. Mata (`mata-nft`, the interpreter of
+automata-lib-bench) takes 0.6 to 45 ms for the projections (median 6 ms), 13 to 205 ms for the pairs (median 42 ms),
+31 to 312 ms for the sequences (median 86 ms) and 4 to 462 ms for the image and preimage (`kaz-tat` with 10000 words
+the slowest); parsing a file takes up to 0.2 s.
+
+The files are derived from the dictionaries of the packages, which are under the GNU GPL (GPL-3 for `kaz-tat`,
+`mkd-bul` and `urd-hin`; GPL-3+ and GPL-2+ for the others), so they are distributed under the GNU GPL version 3,
+in `benchmarks/nft/apertium/LICENSE`; `COPYRIGHT` holds the copyright notices of the packages. Regenerate the family
+with `scripts/fetch_nft_apertium.py [--output DIR] [--cache DIR]` (needs `lt-print` of lttoolbox 3.8.2, e.g.
+`nix shell nixpkgs#lttoolbox`): it downloads the packages, checks their sha256 and writes the same files.
 
 ## Reductions
 
