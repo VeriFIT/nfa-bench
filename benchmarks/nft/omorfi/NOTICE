@@ -1,0 +1,13 @@
+The transducers in these files are converted from OMorFi 0.9.12 (https://github.com/flammie/omorfi), the open
+morphology of Finnish, Copyright Tommi A. Pirinen and the OMorFi contributors, licensed under the GNU General Public
+License version 3 (COPYING).
+
+The language of apply_language/analyse_frequent.mata is the list of the 10000 most frequent lemmas of:
+
+  Yle Uutisten taajuussanakirja — a news-based Finnish frequency dictionary, Daniel Radice, CC BY 4.0. Derived from
+  the Yle Finnish News Archive 2011-2024 (© Yle, CC BY 4.0, via Kielipankki) and the Kotus Nykysuomen sanalista
+  (© Kotus, CC BY 4.0).
+
+  https://github.com/danradice/taajuussanasto, commit ee1f617acc09ec7d80cc95801c2a33fef91fbd73,
+  frequency_dicts/taajuussanakirja_top10000.csv; https://creativecommons.org/licenses/by/4.0/
+  Changes: only the lemmas are kept, written as a trie of their characters.
