@@ -547,10 +547,8 @@ Regenerate with `scripts/sms2fr_to_mata.py [--output DIR] [--cache DIR]` (OpenFs
 
 ### Regular model checking
 
-`benchmarks/nft/rmc/<source>` holds the transducers of regular model checking problems: a configuration of a
-parameterised system is a word, one letter per process, a set of initial configurations Init and sets of bad (or final)
-configurations are NFAs, and one step of the system is a length-preserving transducer T. The sources, each pinned to a
-commit:
+`benchmarks/nft/rmc/<source>` holds regular model checking problems. A configuration is a word, sets of
+configurations are NFAs, and one step is a transducer T. These sources all use explicit finite alphabets:
 
   * `dodo`: the 30 models of dodo (Esparza, Raskin, Welzel: *Regular Model Checking Upside-Down: An Invariant-Based
     Approach*, CONCUR 2022; Czerner, Esparza, Krasotin, Welzel-Mohr: *Computing Inductive Invariants of Regular
@@ -575,6 +573,50 @@ commit:
   * `armc`: the examples of [ARMC](https://github.com/matejchalk/ARMC) (commit `f01f843`, MIT), an abstract regular
     model checker by Matej Chalk, in the Timbuk format with symbolic labels (`in{..}`, `not_in{..}`, the identity
     `@P/@P`), expanded to letters: `init.tmb`, `tau.tmb` (for `szymanski-bad`, the union of its `t*.tmb`), `bad.tmb`.
+  * `artmc`: the [ARTMC prototype](https://github.com/VeriFIT/artmc) (source `01249d0e`, MIT). See Bouajjani,
+    Habermehl, Rogalewicz and Vojnar, [*Abstract Regular Tree Model Checking of Complex Dynamic Data Structures*,
+    SAS 2006](https://doi.org/10.1007/11823230_5), and the [ARTMC method](https://doi.org/10.1016/j.entcs.2005.11.015).
+    The processor example `rtl` is a unary tree model: a word starts with the leaf and then reads the unary labels
+    bottom-up. The five binary protocols (token passing in one and both directions, tree arbiter, percolation and
+    leader election) are restricted to caterpillars. Each binary spine letter records the node label, which side
+    is off the spine, and the label of that side's leaf. The NFT applies the original transducer rules, including
+    the side leaf, at every spine step. These shape-preserving relations are exact on the restriction, not on all
+    binary trees. In particular, safety on caterpillars does not establish safety on arbitrary trees.
+    `dfs` uses the compiled pointer program from ARTMC's `artmc-dump-program`. It admits side subtrees of depth one
+    (needed for the encoded null pointers) and appends the program line to each word. A root marked `bad` is an
+    error at any line; the dumped Bad automaton is checked at exit, as in the original experiment.
+  * `artmc-red-black`: the OCaml prototype's insertion and deletion rebalancing programs. These change tree
+    shape, so the converter computes the finite concrete closure of 12 selected initial trees per program,
+    including left and right rotations. Words contain preorder node labels and a program counter. Seed bounds,
+    counts and example rotation traces are in `selection.txt`; the queries do not establish unbounded safety.
+  * `artmc-mona`: three bounded word models of the complete programs in the separate
+    [MONA-based ARTMC distribution](https://www.fit.vut.cz/research/group/verifit/public/tools/artmc/) (April 2009,
+    GPL-3.0-or-later): `DSW-new`, `dll-delete+test` and `tree-with-linked-leaves--creation+test9-NEW`. The converter
+    downloads the original archive by checksum and reads its literal instruction lists without running the old
+    binaries. It uses binary trees of 1–4 nodes for Deutsch–Schorr–Waite, doubly linked lists of 2–5 nodes for
+    deletion, and full binary trees of 1–5 nodes for leaf linking. It explores the complete concrete graph from
+    those inputs. This archives runnable word adaptations, not the original unbounded MONA inputs; the archive
+    retains those and the additional `Examples/with_c_parser` sources.
+  * `hades`: Charvát, Smrčka and Vojnar, [*Hades: Microprocessor Hazard Analysis via Formal Verification of
+    Parameterized Systems*](https://doi.org/10.4204/EPTCS.233.9), following
+    [MTV 2014](https://doi.org/10.1109/MTV.2014.21) and [EUROCAST 2015](https://doi.org/10.1007/978-3-319-27340-2_75);
+    Charvát, [*Automated Verification in HW/SW Co-design*](https://www.fit.vut.cz/study/phd-thesis/625/.en), 2019,
+    §9.5–9.6. The [Hades 0.3 release](https://www.fit.vut.cz/research/group/verifit/public/tools/hades/) has the
+    VAM processor models for 12 rows of Table 9.3 (TinyCPU, CompAcc, DLX5), plus the flawed TinyCPU variant. Hades
+    exports 337 hazard systems, 93 after deduplication within each processor and 43 after deduplication across
+    processors (30 control, 9 read-after-write, 3 write-after-read, 1 write-after-write). These are the individual
+    model-checking queries, not whole CPU verifications. No models for SPP8, SPP16 or Codea2 are present in the
+    release. Charvát's bachelor and master theses describe assembly-language emulators, not Hades or ARTMC
+    benchmarks.
+  * `memics-2007`: Figure 1 of Holík and Rogalewicz, [*Counterexample Analysis in Abstract Regular Tree Model
+    Checking of Complex Dynamic Data Structures*](https://www.fit.vut.cz/person/rogalew/public/pubs/Memics-2007.pdf).
+    A word encodes a list by marking the cells pointed to by `y` and `end`; its last letter is the program counter.
+    Cell values are immaterial to reachability of the invalid store. The empty list reaches the error without
+    taking the loop body. The guarded variant skips the store when `end` was never set.
+  * `sas-2006`: word adaptations of Figure 1 of the [SAS paper](https://doi.org/10.1007/11823230_5), on nonempty
+    doubly linked lists. Each cell records its adjacent pointers in original allocation order. Bad checks that
+    the links at return are fully reversed. The printed loop returns without updating the final cell; the
+    finish-tail variant performs that update. These are not the Table 1 executable or its exact property.
 
 Per model, in the layout of the other families:
 
@@ -585,20 +627,23 @@ Per model, in the layout of the other families:
     mata NFT interpreter of automata-lib-bench (`mata-nft`, Mata devel of 2026-12) on `k` = 2 to 8, 10, 12, 16, 20,
     24, 32, ... up to 1024 or 3 MB: the first `k` taking 1 ms, the `k` closest to 0.1 s and the last `k` under 20 s
     (fewer where they coincide);
-  * `projection/<model>`: T.
+  * `projection/<model>`: T;
+  * `model_checking/<model>` or `<model>_<set>`: Init (`@NFA-explicit`), T (`@NFT-explicit`), Bad
+    (`@NFA-explicit`), in order. The question is whether any word in Bad is reachable from Init by zero or more
+    steps of T. `convert_nft_rmc.py` writes 151 such files from the earlier sources; the three asynchronous
+    transducers below are not supported by ARTMC's word adapter.
 
-The models are small (T has 3 to 135 states); the files of the single operations are kept although most take mata
-microseconds, as they are the real models of the sources, and the `k`-fold sequences give the load. Edges reading
-nothing on both tapes (the unlabelled edges of the block format, `/` in Timbuk) are removed by an epsilon closure, so
-every pair reads one letter on each tape, and the automata are trimmed. Only the ARMC models `abp`, `bakery` and `pds`
-have pairs with epsilon on one tape (`a/` or `/a`), and are not length-preserving. A letter of one character is its
-code point; every other letter (`bot`, `toph`, `I000FFF`, `0011`, ...) is numbered from `0x110000` through one symbol
-table for all of `rmc`, `benchmarks/nft/rmc/symbols.txt`.
+The earlier sources' step relations have 3 to 135 states. Their single operations are mostly measured in
+microseconds; their longer workloads compose each step with itself repeatedly. Edges reading
+nothing on both tapes (the unlabelled edges of the block format, `/` in Timbuk) are removed by an epsilon closure.
+Three inputs from `armc` (`abp`, `bakery`, `pds`) still contain single-tape epsilon and are not synchronous.
+A single-character letter is its code point; every other letter (`bot`, `toph`, `I000FFF`, `0011`, ...) is numbered
+from `0x110000`. The earlier sources share `benchmarks/nft/rmc/symbols.txt`.
 
-818 files, 17 MB: per source `dodo` 241, `safety-prover` 140, `lstar-psynth-games` 135, `autosat-fairness` 108,
-`autosat-liveness` 91, `armc` 56, `autosat-symmetry` 47; per operation `composition/sequence` 323,
-`apply_language_backward` 146, `composition/pair` 135, `projection` 108, `apply_language` 106. Every file parses in
-`mata-nft` and the OpenFst 1.8.5 interpreter, and their emptiness results agree on every file both finish (60 s,
+Before these additions and the `model_checking` files, this corpus held 818 files
+(17 MB): `dodo` 241, `safety-prover` 140, `lstar-psynth-games` 135, `autosat-fairness` 108, `autosat-liveness`
+91, `armc` 56, `autosat-symmetry` 47. Those original files parse in `mata-nft` and the OpenFst 1.8.5 interpreter,
+and their emptiness results agree on every file both finish (60 s,
 8 GiB); the results are all non-empty but 19 preimages. Mata's operation times: `composition/sequence` 0.7 ms to 19 s
 (median 84 ms, 95 files over 1 s), on which OpenFst times out on 3 (mata: 0.7 s, 8 s, 12 s); `composition/pair` 2 µs
 to 33 ms (median 28 µs); `apply_language_backward` 2 µs to 0.9 ms; `apply_language`, `domain` and `range` of
@@ -619,6 +664,29 @@ under the GPL-3.0; those of `dodo` and `armc` under the MIT license of their sou
 `LICENSE` of its source. They are written by `scripts/convert_nft_rmc.py [--output DIR] [--cache DIR]` (Python 3
 standard library only), which downloads the pinned tarballs of the sources from GitHub, checks their sha256, and
 writes the same files on every run.
+
+The `artmc` and `hades` converters use local `symbols.txt` tables rather than extending the earlier shared RMC
+alphabet. Hades exports retain their originating VAM stem, export number and hazard kind in the `.mata` filenames;
+the generator writes a `cases.tsv` that maps duplicates to their first export. It captures the query handed to
+ARTMC rather than running verification; its output is not a verdict.
+
+```shell
+scripts/hades_export.sh --jobs 4 hades-exports
+nix build github:VeriFIT/artmc/e9d80a7c8b3790a3342c07335b2d5b7ec0a6a123
+mkdir -p dumps
+result/bin/artmc-dump-program dfs > dumps/dump-dfs.txt
+result/bin/artmc-dump-program rb-insert > dumps/dump-rb-insert.txt
+result/bin/artmc-dump-program rb-delete > dumps/dump-rb-delete.txt
+python3 scripts/convert_artmc.py --hades hades-exports --programs dumps
+python3 scripts/convert_artmc.py --hades hades-exports --programs dumps --self-test
+python3 scripts/convert_artmc_red_black.py --dumps dumps
+python3 scripts/convert_artmc_mona.py
+python3 scripts/generate_memics_list.py
+python3 scripts/generate_sas_dll.py
+```
+
+`hades_export.sh` builds its pinned Hades/RTLManip toolchain through Nix (including legacy Python 2). The imported
+ARTMC and Hades cases carry their respective MIT and GPL-3.0 licenses.
 
 ## Reductions
 
