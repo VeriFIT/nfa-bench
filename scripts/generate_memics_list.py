@@ -59,7 +59,7 @@ def model(guard):
 
     return SimpleNamespace(
         name="list-tail-write-guarded" if guard else "list-tail-write",
-        tree=SimpleNamespace(origin=ORIGIN),
+        origin=ORIGIN,
         initial=language(START, N),
         transducer=eliminate_epsilon(Automaton([0], [1], edges)),
         bad=[("bad", language(BAD, N))],
