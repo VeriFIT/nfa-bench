@@ -9,7 +9,9 @@ benchmarks/nft/rmc/<source>/<operation>/<model>[_<variant>].mata:
   * apply_language_backward/<model>_<set>: T and a bad (final) set, its pre-image;
   * composition/pair/<model>: T and T (and <model>_p1p2: the two transducers of one round, where there are two);
   * composition/sequence/<model>_k<k>: T composed k times, k from SEQUENCE_K;
-  * projection/<model>: T.
+  * projection/<model>: T;
+  * model_checking/<model>_<set>: Init (an NFA), T and a bad (final) set (an NFA), the safety problem whether no
+    configuration reachable from Init by T is bad; written where the model has an Init.
 
 Edges reading nothing on both tapes are removed by an epsilon closure, so every pair of a length-preserving transducer
 reads one letter on each tape. A letter of one character is its code point, every other letter is numbered through
@@ -580,19 +582,54 @@ def to_nft(automaton, symbols):
     return nft
 
 
-def operations(model, ks):
-    """(path, operands) of every file of @p model."""
+def nfa_text(automaton, symbols):
+    """The @NFA-explicit section of an epsilon-free NFA, its states numbered as to_nft() numbers them."""
+    states = {}
+
+    def state(name):
+        return states.setdefault(name, len(states))
+
+    initial = [state(name) for name in automaton.initial]
+    edges = [
+        (state(source), symbols.number(label[0], set()), state(target)) for source, label, target in automaton.edges
+    ]
+    lines = [
+        "@NFA-explicit",
+        "%Alphabet-auto",
+        "%Initial " + " ".join(f"q{name}" for name in initial),
+        "%Final " + " ".join(f"q{name}" for name in sorted(state(name) for name in automaton.final)),
+    ]
+    lines.extend(f"q{source} {symbol} q{target}" for source, symbol, target in edges)
+    return "\n".join(lines) + "\n"
+
+
+def operations(model, ks, symbols):
+    """(path, text) of every file of @p model."""
+
+    def nfts(*operands):
+        return "".join(to_nft(operand, symbols).text() for operand in operands)
+
     transducer = model.transducer
     if model.initial is not None:
-        yield f"apply_language/{model.name}.mata", [model.initial, transducer]
+        yield f"apply_language/{model.name}.mata", nfts(model.initial, transducer)
     for suffix, bad in model.bad:
-        yield f"apply_language_backward/{model.name}_{suffix}.mata", [transducer, bad]
-    yield f"composition/pair/{model.name}.mata", [transducer, transducer]
+        yield f"apply_language_backward/{model.name}_{suffix}.mata", nfts(transducer, bad)
+    yield f"composition/pair/{model.name}.mata", nfts(transducer, transducer)
     for suffix, first, second in model.pairs:
-        yield f"composition/pair/{model.name}_{suffix}.mata", [first, second]
+        yield f"composition/pair/{model.name}_{suffix}.mata", nfts(first, second)
     for k in ks:
-        yield f"composition/sequence/{model.name}_k{k}.mata", [transducer] * k
-    yield f"projection/{model.name}.mata", [transducer]
+        yield f"composition/sequence/{model.name}_k{k}.mata", nfts(*[transducer] * k)
+    yield f"projection/{model.name}.mata", nfts(transducer)
+    if model.initial is not None:
+        for suffix, bad in model.bad:
+            yield f"model_checking/{model.name}_{suffix}.mata", (
+                "# Init\n"
+                + nfa_text(model.initial, symbols)
+                + "# T\n"
+                + nfts(transducer)
+                + "# Bad\n"
+                + nfa_text(bad, symbols)
+            )
 
 
 def main():
@@ -625,8 +662,7 @@ def main():
                 sequence_k.setdefault(transducer, SEQUENCE_K[key])
             elif transducer not in sequence_k:
                 sys.exit(f"{key}: no k in SEQUENCE_K")
-            for path, operands in operations(model, sequence_k[transducer]):
-                text = "".join(to_nft(operand, symbols).text() for operand in operands)
+            for path, text in operations(model, sequence_k[transducer], symbols):
                 key = (pathlib.PurePath(path).parent, text)
                 if key in written:
                     print(f"{source_name}/{path}: the same as {written[key]}, left out", file=sys.stderr)
