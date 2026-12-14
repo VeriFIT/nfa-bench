@@ -1,0 +1,85 @@
+# Init of two-way-token-passing (ARTMC experiments/simple_artmc_exprm.ml, two_way_token_passing)
+@NFA-explicit
+%Alphabet-auto
+%Initial q0
+%Final q2
+q0 110 q1
+q0 116 q2
+q1 1114113 q1
+q1 1114115 q1
+q1 1114116 q2
+q2 1114115 q2
+q2 1114113 q2
+q1 1114117 q2
+# T of two-way-token-passing
+@NFT-explicit
+%Alphabet-auto
+%Initial q0
+%Final q11
+%Levels q0:0 q1:0 q2:1 q3:0 q4:1 q5:0 q6:1 q7:1 q8:1 q9:1 q10:1 q11:0 q12:1 q13:1 q14:1 q15:1 q16:1 q17:1 q18:1 q19:1
+%LevelsNum 2
+q2 110 q1
+q0 110 q2
+q4 110 q3
+q0 116 q4
+q6 116 q5
+q0 110 q6
+q7 1114113 q1
+q1 1114113 q7
+q8 1114115 q1
+q1 1114115 q8
+q9 1114113 q3
+q1 1114112 q9
+q10 1114115 q3
+q1 1114114 q10
+q12 1114112 q11
+q3 1114113 q12
+q13 1114114 q11
+q1 1114117 q13
+q1 1114116 q12
+q3 1114115 q13
+q14 1114113 q11
+q11 1114113 q14
+q15 1114115 q11
+q11 1114115 q15
+q5 1114112 q14
+q16 1114117 q11
+q1 1114114 q16
+q17 1114116 q11
+q1 1114112 q17
+q5 1114114 q15
+q18 1114112 q5
+q1 1114113 q18
+q19 1114114 q5
+q1 1114115 q19
+# Bad of two-way-token-passing (bad)
+@NFA-explicit
+%Alphabet-auto
+%Initial q0
+%Final q3
+q0 110 q1
+q0 116 q2
+q1 1114113 q1
+q1 1114115 q1
+q1 1114112 q2
+q1 1114114 q2
+q1 1114116 q2
+q2 1114115 q2
+q2 1114113 q2
+q1 1114117 q2
+q1 1114118 q3
+q2 1114114 q3
+q2 1114112 q3
+q1 1114119 q3
+q2 1114116 q3
+q2 1114117 q3
+q2 1114118 q3
+q2 1114119 q3
+q3 1114115 q3
+q3 1114113 q3
+q3 1114114 q3
+q3 1114112 q3
+q3 1114117 q3
+q3 1114116 q3
+q3 1114119 q3
+q3 1114118 q3

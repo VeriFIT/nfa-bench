@@ -1,0 +1,28 @@
+Source: VeriFIT/artmc e9d80a7c8b37; dumps from artmc-dump-program.
+Seed search: at most 51 nodes; at most 64 trees per Init state and size.
+Use bot2(bot0,bot0) as the unpadded sentinel and as the right child of each header node.
+Select the first seed with a reachable rotation, then the smallest distinct other seeds.
+Explore the entire reachable graph from these seeds, including both branches when enabled.
+Exit and error configurations have no outgoing steps.
+Words are preorder labels followed by a pcN letter; labels have the original ranks.
+Bad tests root bad at every PC and the source exit-only shape check (Good short-circuits Bad).
+Exit shape checks cover trees reached at that exit and the seeds; the root-bad check is independent of T.
+The graphs are bounded benchmark adaptations, not verdicts on the unbounded tree programs.
+
+rb-insert: 12 seeds, 92 configurations, 85 steps, 0 bad configurations; rotation 16 -> 17
+Dump SHA-256: aaa08d771000c7e3a445dd751200f18eb75b0276aee0384843ff19860c029440
+Rotation edges: leftrotate 1, rightrotate 1
+Seed sizes: 43 27 27 35 35 35 35 43 43 43 43 43
+Rotation trace PCs: 0 1 2 3 4 5 6 7 8 13 14 15 16 17
+Rotation trace initial tree: normal(xpxppyUNDEF(NULL(rootblack(red(black(bot2(bot0,bot0),bot2(bot0,bot0)),xred(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0)))),black(bot2(bot0,bot0),bot2(bot0,bot0))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
+Before: normal(UNDEF(NULL(rootxppblack(xxpred(black(bot2(bot0,bot0),bot2(bot0,bot0)),yred(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0)))),black(bot2(bot0,bot0),bot2(bot0,bot0))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
+After:  normal(UNDEF(NULL(rootxppblack(yred(xxpred(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0))),black(bot2(bot0,bot0),bot2(bot0,bot0))),black(bot2(bot0,bot0),bot2(bot0,bot0))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
+
+rb-delete: 12 seeds, 250 configurations, 245 steps, 0 bad configurations; rotation 26 -> 27
+Dump SHA-256: 7ca027d362e0ff5282ba0f9c80a5aff2ac1350378ed8465808c4588711986715
+Rotation edges: leftrotate 3, rightrotate 3
+Seed sizes: 43 35 35 35 35 43 43 43 43 43 43 43
+Rotation trace PCs: 0 1 2 3 4 5 6 13 14 19 20 21 22 23 24 26 27
+Rotation trace initial tree: normal(UNDEF(xpywNULL(rootblack(xblack(bot2(bot0,bot0),bot2(bot0,bot0)),black(red(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0))),black(bot2(bot0,bot0),bot2(bot0,bot0)))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
+Before: normal(UNDEF(NULL(rootxpblack(xblack(bot2(bot0,bot0),bot2(bot0,bot0)),wred(yblack(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0))),black(bot2(bot0,bot0),bot2(bot0,bot0)))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
+After:  normal(UNDEF(NULL(rootxpblack(xblack(bot2(bot0,bot0),bot2(bot0,bot0)),yblack(black(bot2(bot0,bot0),bot2(bot0,bot0)),wred(black(bot2(bot0,bot0),bot2(bot0,bot0)),black(bot2(bot0,bot0),bot2(bot0,bot0))))),bot2(bot0,bot0)),bot2(bot0,bot0)),bot2(bot0,bot0))
