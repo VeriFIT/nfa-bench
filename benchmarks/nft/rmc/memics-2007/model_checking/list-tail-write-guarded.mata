@@ -1,0 +1,119 @@
+# Init of list-tail-write-guarded (Holik and Rogalewicz, MEMICS 2007, Fig. 1)
+@NFA-explicit
+%Alphabet-auto
+%Initial q0
+%Final q1
+q0 110 q0
+q0 1114112 q1
+# T of list-tail-write-guarded
+@NFT-explicit
+%Alphabet-auto
+%Initial q0
+%Final q3
+%Levels q0:0 q1:0 q2:1 q3:0 q4:1 q5:0 q6:1 q7:1 q8:0 q9:1 q10:1 q11:0 q12:1 q13:0 q14:1 q15:1 q16:0 q17:1 q18:1 q19:0 q20:1 q21:0 q22:1 q23:1 q24:0 q25:1 q26:0 q27:1 q28:1 q29:0 q30:1 q31:1 q32:0 q33:1 q34:1 q35:0 q36:1 q37:1 q38:1 q39:1 q40:0 q41:1 q42:1 q43:1 q44:1 q45:1 q46:1 q47:1 q48:1 q49:1
+%LevelsNum 2
+q2 121 q1
+q0 110 q2
+q4 1114113 q3
+q0 1114112 q4
+q6 110 q5
+q0 110 q6
+q7 101 q5
+q0 101 q7
+q9 110 q8
+q0 110 q9
+q10 101 q8
+q0 101 q10
+q12 110 q11
+q0 110 q12
+q0 101 q12
+q14 110 q13
+q0 110 q14
+q15 101 q13
+q0 101 q15
+q17 110 q16
+q0 110 q17
+q18 101 q16
+q0 101 q18
+q20 110 q19
+q0 110 q20
+q22 110 q21
+q0 110 q22
+q23 1114116 q3
+q0 1114114 q23
+q25 101 q24
+q0 101 q25
+q27 110 q26
+q0 121 q27
+q28 101 q26
+q0 98 q28
+q30 110 q29
+q0 121 q30
+q31 101 q29
+q0 98 q31
+q33 98 q32
+q0 121 q33
+q0 98 q33
+q34 1114114 q3
+q0 1114113 q34
+q36 121 q35
+q0 121 q36
+q37 98 q35
+q0 98 q37
+q38 110 q1
+q1 110 q38
+q1 1114112 q4
+q5 110 q6
+q5 101 q7
+q5 121 q36
+q5 98 q37
+q8 110 q9
+q8 101 q10
+q8 1114113 q34
+q11 110 q12
+q11 101 q12
+q11 121 q33
+q11 98 q33
+q13 110 q14
+q13 101 q15
+q13 121 q30
+q13 98 q31
+q16 110 q17
+q16 101 q18
+q16 121 q27
+q16 98 q28
+q19 110 q20
+q19 101 q25
+q21 110 q22
+q21 1114114 q23
+q39 110 q24
+q24 110 q39
+q24 1114114 q23
+q41 121 q40
+q26 110 q41
+q42 98 q40
+q26 101 q42
+q29 1114117 q4
+q43 110 q32
+q32 110 q43
+q32 101 q43
+q44 1114117 q3
+q32 1114118 q44
+q45 110 q35
+q35 110 q45
+q46 101 q35
+q35 101 q46
+q47 1114118 q3
+q35 1114113 q47
+q48 110 q40
+q40 110 q48
+q49 101 q40
+q40 101 q49
+q40 1114117 q4
+# Bad of list-tail-write-guarded (bad)
+@NFA-explicit
+%Alphabet-auto
+%Initial q0
+%Final q1
+q0 110 q0
+q0 1114115 q1
