@@ -14,6 +14,7 @@
 # cases as Hades counts them, and hazard cases it drops as spurious without exporting them.
 #
 # usage: hades_export.sh [--hades DIR] [--raw DIR] [--jobs N] [--timeout SECONDS] OUTPUT [MODEL...]
+# OUTPUT and --raw DIR must not already exist.
 #
 #   --hades DIR      the Hades tree built by scripts/hades.nix (default: build it with nix)
 #   --raw DIR        keep every capture, the Hades log and Hades' own result files in DIR/<model>/
@@ -44,6 +45,7 @@ while (($#)); do
     esac
 done
 (($# >= 1)) || usage
+[[ $jobs =~ ^[1-9][0-9]*$ && $limit =~ ^[0-9]+$ ]] || usage
 output=$1
 shift
 
@@ -51,17 +53,26 @@ if [[ -z $hades ]]; then
     hades=$(nix build --impure --no-link --print-out-paths --file "$(dirname "$0")/hades.nix")
 fi
 hades=$(realpath "$hades")
-mkdir -p "$output"
-output=$(realpath "$output")
-if [[ -n $raw ]]; then
-    mkdir -p "$raw"
-    raw=$(realpath "$raw")
-fi
 
 if (($# == 0)); then
     for f in "$hades"/models/*.vam; do
         set -- "$@" "$(basename "$f" .vam)"
     done
+fi
+
+declare -A models=()
+for model in "$@"; do
+    [[ $model =~ ^[[:alnum:]_]+$ && -f $hades/models/$model.vam ]] ||
+        { echo "no model $model in $hades/models" >&2; exit 1; }
+    [[ ! ${models[$model]+seen} ]] || { echo "duplicate model $model" >&2; exit 1; }
+    models[$model]=1
+done
+
+mkdir -- "$output"
+output=$(realpath "$output")
+if [[ -n $raw ]]; then
+    mkdir -- "$raw"
+    raw=$(realpath "$raw")
 fi
 
 scratch=$(mktemp -d)
@@ -111,7 +122,6 @@ analyse() {
     end=$(date +%s.%N)
 
     local out=$output/$model
-    rm -rf "$out"
     mkdir -p "$out"
     declare -A first=()
     local f name key dup count=0 unique=0
@@ -139,7 +149,6 @@ analyse() {
     printf '%s\t%d\t%d\t%s\t%d\t%d\t%d\n' "$model" "$count" "$unique" "$wall" "$status" "$hcs" "$spurious" \
         >"$scratch/$model.summary"
     if [[ -n $raw ]]; then
-        rm -rf "${raw:?}/$model"
         mkdir -p "$raw/$model"
         cp "$cap"/[0-9]*.ml "$raw/$model/" 2>/dev/null || true
         cp "$out/cases.tsv" "$raw/$model/"
@@ -150,7 +159,6 @@ analyse() {
 
 running=0
 for model in "$@"; do
-    [[ -f $hades/models/$model.vam ]] || { echo "no model $model in $hades/models" >&2; exit 1; }
     analyse "$model" &
     running=$((running + 1))
     if ((running >= jobs)); then
@@ -166,3 +174,4 @@ wait
 } >"$output/summary.tsv"
 [[ -z $raw ]] || cp "$output/summary.tsv" "$raw/summary.tsv"
 cat "$output/summary.tsv"
+awk -F'\t' 'NR > 1 && $5 != 0 { failed = 1 } END { exit failed }' "$output/summary.tsv"
