@@ -36,6 +36,13 @@ the order the files of a source first use it, through <source>/symbols.txt: one 
 run, so the numbers do not depend on benchmarks/nft/rmc/symbols.txt, which convert_nft_rmc.py grows. A file
 identical to one already written for the same operation of the source is left out.
 
+To include the DFS pointer program, run `nix build github:VeriFIT/artmc/e9d80a7c8b3790a3342c07335b2d5b7ec0a6a123`
+and `result/bin/artmc-dump-program dfs > DIR/dump-dfs.txt`, then pass --programs DIR. Conversion needs no OCaml.
+The word of a configuration ends in one program-line letter `@<line>`. A transition changes the tree and the
+current line together. Bad means a `bad` root on any line or a tree in the dump's bad set at exit. DFS uses the
+smallest side depth giving nonempty Init (1). Red-black insertion/deletion are excluded: rotations do not preserve
+tree shape. With --programs, --self-test also checks the DFS steps against the dumped tree transducers.
+
 Sources: `artmc` is ARTMC's experiments/simple_artmc_exprm.ml (five tree models) and experiments/rtl_artmc_exprm-bak.ml
 (a unary one) of a pinned tarball of VeriFIT/artmc, checked against its sha256, with its LICENSE. `hades`, written
 only with --hades DIR, is every DIR/<processor>/<NNNN>.ml, the rtl_artmc_exprm.ml hazard.py of Hades writes for one
@@ -48,7 +55,7 @@ checks them against the tree semantics: all words up to a length bounded by a bu
 by Init and Bad exactly when the tree automata accept the trees, and T relates two words exactly when they have the
 same spine and the tree transducer relates their trees.
 
-usage: convert_artmc.py [--output DIR] [--cache DIR] [--hades DIR] [--side-depth K] [--self-test]
+usage: convert_artmc.py [--output DIR] [--cache DIR] [--hades DIR] [--programs DIR] [--side-depth K] [--self-test]
 """
 
 import argparse
@@ -64,12 +71,13 @@ import tempfile
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from att2mata import MULTICHAR_BASE  # noqa: E402
-from convert_nft_rmc import Automaton, to_nft, trim  # noqa: E402
+from att2mata import MULTICHAR_BASE
+from convert_nft_rmc import Automaton, to_nft, trim, union
 
 REPOSITORY = "VeriFIT/artmc"
 COMMIT = "01249d0e0237d2759af2a77879f59777440c254b"
 SHA256 = "59ea35ed526eafd2f9683c309c528c322736b3f1dc9dec7bbeb397fc21a9c36c"
+PROGRAM_COMMIT = "e9d80a7c8b3790a3342c07335b2d5b7ec0a6a123"
 # (file of the tarball, model name of each experiment function; None: the file is one experiment of name <model>)
 EXPERIMENTS = [
     (
@@ -496,6 +504,49 @@ class WordModel:
         self.initial = self.encoding.automaton(tree.initial)
         self.transducer = self.encoding.transducer(tree.transducer)
         self.bad = [(suffix, self.encoding.automaton(automaton)) for suffix, automaton in tree.bad]
+        self.origin = tree.origin
+
+
+def append_line(automaton, labels):
+    """Append one final letter (pair of letters for a transducer) from @p labels."""
+    finish = object()
+    edges = automaton.edges + [(state, label, finish) for state in sorted(automaton.final) for label in labels]
+    return trim(Automaton(automaton.initial, [finish], edges))
+
+
+def line_letter(line):
+    return f"@{line}"
+
+
+class ProgramModel:
+    def __init__(self, sigma, start, initial, exit_bad, lines):
+        self.name = "dfs"
+        self.origin = f"ARTMC artmc-dump-program dfs at {PROGRAM_COMMIT}, side depth 1"
+        self.start, self.tree_initial, self.exit_bad, self.lines = start, initial, exit_bad, lines
+        root_bad = TreeAutomaton(
+            ["error"],
+            [(symbol, ("tree",) * rank, "tree") for symbol, rank in sigma.items()]
+            + [("bad", ("tree",) * sigma["bad"], "error")],
+        )
+        self.encoding = Encoding(sigma, 1)
+        if Encoding(sigma, 0).automaton(initial).final:
+            raise ParseError("DFS unexpectedly has a depth-0 initial configuration")
+        initial_word = self.encoding.automaton(initial)
+        if not initial_word.final:
+            raise ParseError("DFS has no depth-1 initial configuration")
+        self.initial = append_line(initial_word, [(line_letter(start),)])
+
+        steps = [
+            append_line(self.encoding.transducer(transducer), [(line_letter(line), line_letter(target))])
+            for line, branches in lines.items()
+            for target, transducer in branches
+        ]
+        self.transducer = trim(union(steps))
+        bad_sets = [append_line(self.encoding.automaton(root_bad), [(line_letter(line),) for line in lines])]
+        if exit_bad is not None:
+            exits = [(line_letter(line),) for line, branches in lines.items() if not branches]
+            bad_sets.append(append_line(self.encoding.automaton(exit_bad), exits))
+        self.bad = [("bad", trim(union(bad_sets)))]
 
 
 def files(model, symbols):
@@ -505,7 +556,7 @@ def files(model, symbols):
     for suffix, bad in model.bad:
         path = f"model_checking/{name}{'' if len(model.bad) == 1 else '_' + suffix}.mata"
         text = (
-            f"# Init of {name} ({model.tree.origin})\n"
+            f"# Init of {name} ({model.origin})\n"
             + nfa_text(model.initial, symbols)
             + f"# T of {name}\n"
             + transducer
@@ -513,6 +564,8 @@ def files(model, symbols):
             + nfa_text(bad, symbols)
         )
         yield path, text
+    if isinstance(model, ProgramModel):
+        return
     yield f"apply_language/{name}.mata", to_nft(model.initial, symbols).text() + transducer
     for suffix, bad in model.bad:
         if bad.final:
@@ -521,7 +574,7 @@ def files(model, symbols):
     yield f"projection/{name}.mata", transducer
 
 
-def write_source(directory, models, report=True):
+def write_source(directory, models, report=True, keep_program_symbols=False):
     """Writes @p models into @p directory; the symbol table and {path: text} of what was written."""
     symbols, written, out = Symbols(), {}, {}
     for model in models:
@@ -536,11 +589,17 @@ def write_source(directory, models, report=True):
                 raise ParseError(f"{path}: two models of this name")
             written[key] = path
             out[path] = text
+    symbols_text = symbols.text()
+    if keep_program_symbols:
+        previous = (directory / "symbols.txt").read_text(encoding="utf-8")
+        if not previous.startswith(symbols_text):
+            raise ParseError("DFS shares symbols.txt; pass --programs when changing the other ARTMC models' symbols")
+        symbols_text = previous
     for path, text in out.items():
         target = directory / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text, encoding="utf-8")
-    (directory / "symbols.txt").write_text(symbols.text(), encoding="utf-8")
+    (directory / "symbols.txt").write_text(symbols_text, encoding="utf-8")
     return symbols, out
 
 
@@ -599,8 +658,77 @@ def hades_models(directory):
             yield tree_model(name, f"Hades export {processor.name}/{path.name}", next(iter(found.values())))
 
 
-def convert(output, members, hades, depth):
-    """{source: (symbols, {path: text}, [WordModel])} of what was written under @p output."""
+def read_program(directory):
+    """Read the section of each line of a DFS dump. Rotations are not word transducers."""
+    path = directory / "dump-dfs.txt"
+    if not path.is_file():
+        raise ParseError(f"{path}: run artmc-dump-program dfs to create this dump")
+    rows = iter(line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+
+    def block():
+        body = []
+        for line in rows:
+            if line == "end":
+                return body
+            body.append(line)
+        raise ParseError(f"{path}: unterminated block")
+
+    def transducer():
+        if next(rows, None) != "transducer":
+            raise ParseError(f"{path}: missing transducer")
+        states, final, *rules = block()
+        parsed = []
+        for line in rules:
+            match = re.fullmatch(RULE.pattern + r"\s*:\s*(\S+)", line)
+            if match is None:
+                raise ParseError(f"{path}: bad transducer rule `{line}`")
+            symbol, children, output, target = match.groups()
+            parsed.append((symbol, children.split(",") if children else [], output, target))
+        return parse_tau((states.split()[1:], final.split()[1:], parsed), sigma)
+
+    if next(rows, None) != "program dfs":
+        raise ParseError(f"{path}: expected program dfs")
+    sigma, start, initial, exit_bad = {}, None, None, None
+    lines = {}
+    for row in rows:
+        head, *args = row.split()
+        if head == "sigma":
+            sigma = parse_sigma(" ".join(args))
+        elif head == "start":
+            start = int(args[0])
+        elif head == "init":
+            initial = parse_timbuk("\n".join(block()), sigma)
+        elif head == "bad":
+            exit_bad = parse_timbuk("\n".join(block()), sigma)
+        elif head == "predicate":
+            block()
+        elif head == "line":
+            number, opcode, *targets = args
+            line = int(number)
+            if opcode == "exit" and not targets:
+                lines[line] = []
+            elif (opcode, len(targets)) in (("one_trans", 1), ("two_trans", 2)):
+                lines[line] = [(int(target), transducer()) for target in targets]
+            elif opcode == "nondet" and len(targets) == 2:
+                identity = TreeTransducer(
+                    ["q"], [(symbol, ("q",) * rank, symbol, "q") for symbol, rank in sigma.items()]
+                )
+                lines[line] = [(int(target), identity) for target in targets]
+            else:
+                raise ParseError(f"{path}: unsupported instruction `{row}`")
+        elif head not in ("variables", "data", "abstraction"):
+            raise ParseError(f"{path}: unsupported section {head}")
+    if (
+        initial is None
+        or start not in lines
+        or any(target not in lines for steps in lines.values() for target, _ in steps)
+    ):
+        raise ParseError(f"{path}: missing initial automaton or program line")
+    return ProgramModel(sigma, start, initial, exit_bad, lines)
+
+
+def convert(output, members, hades, depth, programs=None):
+    """{source: (symbols, {path: text}, [models])} of what was written under @p output."""
     result = {}
     sources = [("artmc", lambda: artmc_models(members))]
     if hades is not None:
@@ -611,7 +739,13 @@ def convert(output, members, hades, depth):
         if source == "artmc":
             (directory / "LICENSE").write_bytes(members["LICENSE"])
         words = [WordModel(model, depth) for model in models()]
-        symbols, out = write_source(directory, words)
+        keep_program_symbols = False
+        if source == "artmc":
+            if programs is not None:
+                words.append(read_program(programs))
+            else:
+                keep_program_symbols = (directory / "model_checking/dfs.mata").is_file()
+        symbols, out = write_source(directory, words, keep_program_symbols=keep_program_symbols)
         result[source] = (symbols, out, words)
     return result
 
@@ -788,7 +922,87 @@ in
 atrmc_strpres_fwcomp_bwcoll_allstpred sigma_str init_str tau_str bad_str [ sigstar_str ];()"""
 
 
-def self_test(cache, exports):
+def tree_images(transducer, tree):
+    """Enumerate output trees bottom-up directly from the transducer rules, without the word encoding."""
+
+    def visit(node):
+        children = [visit(child) for child in node[1:]]
+        result = collections.defaultdict(set)
+        for symbol, states, output, target in transducer.rules:
+            if symbol == node[0]:
+                for images in itertools.product(*(child.get(state, ()) for child, state in zip(children, states))):
+                    result[target].add((output, *images))
+        return result
+
+    reached = visit(tree)
+    return {image for state in transducer.final for image in reached.get(state, ())}
+
+
+def check_program(model, symbols, text):
+    """Compare complete successor sets on small DFS heaps, for every program line."""
+    init, transducer, bad = parse_mata(text)
+    leaf = ("bot0",)
+    null = ("bot2", leaf, leaf)
+
+    def encode(tree, sides):
+        if not sides:
+            return (tree[0],)
+        side = sides[-1]
+        child = tree[1 + side]
+        return encode(tree[2 - side], sides[:-1]) + (f"{tree[0]}|{side}|{tree_text(child)}",)
+
+    def numbers(word):
+        return tuple(symbols.known(letter) for letter in word)
+
+    def accepts(automaton, tree):
+        return bool(automaton.states_of(tree, {}) & set(automaton.final))
+
+    tested, transitions, reached_lines = 0, 0, set()
+    for length in range(3):
+        for directions in itertools.product((0, 1), repeat=length + 1):
+            heap = null
+            for side, label in zip(directions, ["unmarked"] * length + ["rootunmarked"]):
+                heap = (label, null, heap) if side == 0 else (label, heap, null)
+            tree = ("normal", ("xyUNDEF", ("NULL", heap, null), null), null)
+            for bottom_side in (0, 1):
+                spine = (bottom_side,) + directions + (1, 1, 1)
+                queue = [(tree, line) for line in model.lines]
+                queue += [(("bad", *tree[1:]), line) for line in model.lines]
+                seen = set(queue)
+                for current, line in queue:
+                    heap_word = encode(current, spine)
+                    word = numbers(heap_word + (line_letter(line),))
+                    expected_init = line == model.start and accepts(model.tree_initial, current)
+                    expected_bad = current[0] == "bad" or (
+                        not model.lines[line] and model.exit_bad is not None and accepts(model.exit_bad, current)
+                    )
+                    assert nfa_accepts(init, word) == expected_init, f"DFS Init: {heap_word} @{line}"
+                    assert nfa_accepts(bad, word) == expected_bad, f"DFS Bad: {heap_word} @{line}"
+                    successors = {
+                        (image, target) for target, tt in model.lines[line] for image in tree_images(tt, current)
+                    }
+                    expected = {numbers(encode(image, spine) + (line_letter(target),)) for image, target in successors}
+                    got = nft_image(transducer, word)
+                    assert got == expected, f"DFS T: {heap_word} @{line}: {got} != {expected}"
+                    for step in sorted(successors - seen):
+                        seen.add(step)
+                        queue.append(step)
+                    if successors:
+                        reached_lines.add(line)
+                    tested += 1
+                    transitions += len(successors)
+                no_line = numbers(encode(tree, spine))
+                assert not nfa_accepts(init, no_line) and not nft_image(transducer, no_line)
+                extra_line = numbers(encode(tree, spine) + (line_letter(model.start),) * 2)
+                assert not nfa_accepts(init, extra_line) and not nft_image(transducer, extra_line)
+    assert reached_lines == {line for line, steps in model.lines.items() if steps}, "DFS: missed a non-exit line"
+    print(
+        f"side depth 1: artmc/model_checking/dfs.mata: {tested} configurations, {transitions} steps",
+        file=sys.stderr,
+    )
+
+
+def self_test(cache, exports, programs):
     """Checks the artmc models, a Hades export example and the Hades exports in @p exports if given."""
     check_comments()
     members = fetch(cache)
@@ -804,13 +1018,17 @@ def self_test(cache, exports):
             (hades.parent / processor.name).symlink_to(processor.resolve())
         for depth in (0, 1):
             output = temporary / f"out-{depth}"
-            result = convert(output, members, hades.parent, depth)
+            result = convert(output, members, hades.parent, depth, programs if depth == 0 else None)
             for source, (symbols, out, models) in result.items():
                 if source == "hades":
                     assert "model_checking/toy-0001.mata" in out and "model_checking/toy-0002.mata" not in out
                 if depth and source == "hades":
                     continue
                 for model in models:
+                    if isinstance(model, ProgramModel):
+                        text = (output / source / "model_checking/dfs.mata").read_text(encoding="utf-8")
+                        check_program(model, symbols, text)
+                        continue
                     if depth and model.name != "token-passing":
                         continue
                     for suffix, bad in model.tree.bad:
@@ -821,6 +1039,7 @@ def self_test(cache, exports):
                         text = (output / source / path).read_text(encoding="utf-8")
                         checked = check_model(model, symbols, text, bad, 50000 if depth == 0 else 5000)
                         print(f"side depth {depth}: {source}/{path}: {dict(checked)}", file=sys.stderr)
+        print("rb-insert and rb-delete excluded: rotations are not structure-preserving", file=sys.stderr)
     print("self-test passed", file=sys.stderr)
 
 
@@ -830,6 +1049,7 @@ def main():
     parser.add_argument("--output", type=pathlib.Path, default=root / "benchmarks" / "nft" / "rmc")
     parser.add_argument("--cache", type=pathlib.Path, help="a directory for the downloaded tarball")
     parser.add_argument("--hades", type=pathlib.Path, help="a directory of Hades exports <processor>/<NNNN>.ml")
+    parser.add_argument("--programs", type=pathlib.Path, help="directory with ARTMC's dump-dfs.txt")
     parser.add_argument("--side-depth", type=int, default=0, help="the depth of the trees off a caterpillar's spine")
     parser.add_argument("--self-test", action="store_true", help="check the conversion instead of writing --output")
     args = parser.parse_args()
@@ -837,9 +1057,9 @@ def main():
     cache.mkdir(parents=True, exist_ok=True)
     try:
         if args.self_test:
-            self_test(cache, args.hades)
+            self_test(cache, args.hades, args.programs)
         else:
-            convert(args.output, fetch(cache), args.hades, args.side_depth)
+            convert(args.output, fetch(cache), args.hades, args.side_depth, args.programs)
     except ParseError as error:
         sys.exit(f"error: {error}")
 
