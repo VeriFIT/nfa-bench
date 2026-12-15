@@ -632,6 +632,10 @@ Per model, in the layout of the other families:
     (`@NFA-explicit`), in order. The question is whether any word in Bad is reachable from Init by zero or more
     steps of T. `convert_nft_rmc.py` writes 151 such files from the earlier sources; the three asynchronous
     transducers below are not supported by ARTMC's word adapter.
+  * `dodo/raf/<model>-<kind>.mata`: dodo's interpretations of regular abstraction frameworks (`trap`, `siphon`,
+    `flow`; CONCUR 2024 above), NFTs over (set of letters, letter), and `pairs`, every such pair. Written by
+    `scripts/generate_dodo_raf.py` from the `model_checking` files; `dijkstramutex` (24 letters) and `szymanski` (50)
+    are left out, as a model with n letters has 2^n sets.
 
 The earlier sources' step relations have 3 to 135 states. Their single operations are mostly measured in
 microseconds; their longer workloads compose each step with itself repeatedly. Edges reading
