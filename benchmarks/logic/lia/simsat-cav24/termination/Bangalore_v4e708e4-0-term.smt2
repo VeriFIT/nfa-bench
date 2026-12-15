@@ -1,0 +1,6 @@
+(declare-const |x'| Int)
+(declare-const havoc0 Int)
+(declare-const havoc Int)
+(assert (and (<= (+ (- havoc0) havoc 1) 0) (<= (- havoc) 0)
+               (= (+ |x'| havoc0 (- havoc)) 0)))
+(check-sat)

@@ -1,0 +1,22 @@
+(declare-const |x'| Int)
+(declare-const havoc Int)
+(declare-const havoc0 Int)
+(declare-const |i'| Int)
+(assert (and (or (<= (+ havoc 1) 0) (<= (+ (- havoc) 1) 0))
+               (<= (+ (- havoc) 1) 0) (<= (+ (- havoc0) 1) 0)
+               (= (+ |x'| havoc0 (- havoc)) 0) (= (+ |i'| (- 1)) 0)
+               (not (exists ((K?1?1 Int))
+                     (and (<= (- K?1?1) 0)
+                            (not (exists ((|x'?2?2| Int) (|i'?3?3| Int))
+                                  (and (= (+ (- K?1?1) |i'?3?3|) 0)
+                                         (<= (+ |x'?2?2| K?1?1 (- havoc)) 0)
+                                         (exists
+                                          ((|x'?4?4| Int) (|i'?5?5| Int))
+                                          (and (<= (- |i'?3?3|) 0)
+                                                 (<= (+ (- |x'?2?2|) 1) 0)
+                                                 (<= (+ (- havoc0) 1) 0)
+                                                 (= (+ (- |x'?2?2|) |x'?4?4|
+                                                         havoc0) 0)
+                                                 (= (+ (- |i'?3?3|) |i'?5?5|
+                                                         (- 1)) 0)))))))))))
+(check-sat)

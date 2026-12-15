@@ -1,0 +1,10 @@
+(set-logic LIA)
+
+(assert (forall ((havoc?1 Int) (havoc?2 Int))
+         (or (< (+ (- 1) havoc?1) 0) (< (+ (- 1) havoc?2) 0) (< (+ (- 1) havoc?1) 0)
+               (< (+ (- 1) havoc?2) 0) (< (+ (- 1) havoc?1) 0) (< (+ (- 1) havoc?2) 0)
+               (<= havoc?1 0) (< (+ (- 1) havoc?2) 0) (<= havoc?2 0)
+               (exists ((nu?3 Int))
+                (and (or (< nu?3 0) (< (- nu?3) 0))
+                       (= (+ nu?3 (- havoc?1)) 0))))))
+(check-sat)

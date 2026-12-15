@@ -22,6 +22,7 @@ either of the formats.
 
   * `.mata` is our own format (see [AUTOMATAFORMAT.md](https://github.com/VeriFIT/mata/blob/devel/AUTOMATAFORMAT.md))
   for various types of automata (AFA, NFA, DFA ,etc.) 
+  * `.smt2` is [SMT-LIB 2](https://smt-lib.org/), the format of the LIA formulas in `benchmarks/logic/lia/`.
 
 ## Benchmark description
 
@@ -719,6 +720,24 @@ NFA call sites:
 
 Symbols are the numbers z3-noodler gives the characters; `196608` is its dummy symbol and `196609` the one letter of
 the length abstraction.
+
+## LIA formulas
+
+`benchmarks/logic/lia/` holds formulas of linear integer arithmetic in SMT-LIB 2, used to evaluate the LIA solver of
+mata-logic. `benchmarks/logic/lia/README.md` lists the sets with their licenses; each set's `README.md` gives its
+source, pinned version and known answers. The sources are
+
+  * the SMT-LIB release 2025 ([doi:10.5281/zenodo.16740866](https://doi.org/10.5281/zenodo.16740866)), all of LIA, the
+    linear files of NIA and 25 files of QF_LIA;
+  * Amaya, tag `cav_2024` ([CAV'24](https://doi.org/10.1007/978-3-031-65627-9_3)), its SMT-LIB formulas, modulo and
+    Frobenius families;
+  * the Princess test cases, among them the random formulas of LIRA
+    ([CAV'07](https://doi.org/10.1007/978-3-540-73368-3_36)), converted to SMT-LIB;
+  * the regression tests of cvc5, z3 (z3test), Princess and Yices2;
+  * the Termination and Simulation suites of SimSat ([CAV'24](https://doi.org/10.1007/978-3-031-65627-9_5));
+  * as download scripts only, the SyGuS queries of Reynolds, King and Kuncak
+    ([FMSD'17](https://doi.org/10.1007/s10703-017-0290-y)), which state no license, and the TPTP problems submitted for
+    the SMT-LIB 2026 release.
 
 ## Contributing
 

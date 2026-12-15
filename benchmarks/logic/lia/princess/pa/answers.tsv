@@ -1,0 +1,94 @@
+file	status	princess	z3	z3_seconds	logic	alternation	max_k	max_bits	features	source
+allSettings__bad-divisibility.smt2	sat	INVALID	sat	0.118	LIA	E	2	4	quantifier	testcases/allSettings/bad-divisibility.pri
+allSettings__clam-005.smt2	sat	VALID	sat	0.070	LIA	A	2	2	quantifier	testcases/allSettings/clam-005.pri
+allSettings__compoundFormulaeBug.smt2	unsat	VALID	unsat	0.083	QF_LIA	-	1	2		testcases/allSettings/compoundFormulaeBug.pri
+allSettings__constraintFreedomBug.smt2	sat	VALID	sat	0.086	LIA	A	2	2	quantifier	testcases/allSettings/constraintFreedomBug.pri
+allSettings__cryptarithm.smt2	sat	VALID	sat	1.092	QF_LIA	-	10	14		testcases/allSettings/cryptarithm.pri
+allSettings__cryptarithm2.smt2	unsat	-	unsat	0.033	QF_LIA	-	10	14		testcases/allSettings/cryptarithm2.pri
+allSettings__div-elimination.smt2	sat	INVALID	sat	0.066	LIA	E	2	4	quantifier	testcases/allSettings/div-elimination.pri
+allSettings__divisibilityBug.smt2	unsat	INVALID	unsat	0.040	LIA	E	2	2	quantifier	testcases/allSettings/divisibilityBug.pri
+allSettings__endsWithComment.smt2	sat	VALID	sat	0.020	QF_LIA	-	0	0		testcases/allSettings/endsWithComment.pri
+allSettings__gen-trivial-model.smt2	sat	VALID	sat	0.022	LIA	E	3	0	quantifier	testcases/allSettings/gen-trivial-model.pri
+allSettings__impliedEq.smt2	unsat	VALID	unsat	0.039	QF_LIA	-	2	3		testcases/allSettings/impliedEq.pri
+allSettings__impliedEq2.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	2	4		testcases/allSettings/impliedEq2.pri
+allSettings__inequalities0.smt2	unsat	VALID	unsat	0.025	QF_LIA	-	2	5		testcases/allSettings/inequalities0.pri
+allSettings__inequalities2.smt2	unsat	VALID	unsat	0.018	QF_LIA	-	1	3		testcases/allSettings/inequalities2.pri
+allSettings__inequalities3.smt2	sat	VALID	sat	0.019	LIA	AE	2	2	quantifier	testcases/allSettings/inequalities3.pri
+allSettings__inequalities4.smt2	unsat	VALID	unsat	0.031	LIA	A	2	0	quantifier	testcases/allSettings/inequalities4.pri
+allSettings__inequalities5.smt2	unsat	VALID	unsat	0.037	QF_LIA	-	2	3		testcases/allSettings/inequalities5.pri
+allSettings__inequalities6.smt2	sat	VALID	sat	0.019	LIA	E	2	2	quantifier	testcases/allSettings/inequalities6.pri
+allSettings__inequalities8.smt2	unsat	VALID	unsat	0.045	QF_LIA	-	2	4	bool-eq	testcases/allSettings/inequalities8.pri
+allSettings__ite.smt2	unsat	VALID	unknown	12.446	LIA	AE	2	2	ite-int,quantifier	testcases/allSettings/ite.pri
+allSettings__linearRanking-sorted.smt2	unsat	INVALID	unsat	0.053	QF_LIA	-	12	4		testcases/allSettings/linearRanking-sorted.pri
+allSettings__linearRanking.smt2	unsat	INVALID	unsat	0.038	QF_LIA	-	12	4		testcases/allSettings/linearRanking.pri
+allSettings__linearRanking2-quantified.smt2	sat	VALID	sat	0.023	LIA	E	14	32	quantifier	testcases/allSettings/linearRanking2-quantified.pri
+allSettings__missingWitness.smt2	sat	VALID	sat	0.033	LIA	A	2	2	quantifier	testcases/allSettings/missingWitness.pri
+allSettings__optimisation0.smt2	sat	VALID	sat	0.039	LIA	E	2	6	quantifier	testcases/allSettings/optimisation0.pri
+allSettings__optimisation1.smt2	sat	VALID	sat	0.065	LIA	AE	4	6	bool-eq,quantifier	testcases/allSettings/optimisation1.pri
+allSettings__reductionBug.smt2	sat	INVALID	sat	0.043	QF_LIA	-	2	3		testcases/allSettings/reductionBug.pri
+allSettings__sameModule.smt2	sat	VALID	sat	0.073	LIA	AE	3	3	bool-eq,quantifier	testcases/allSettings/sameModule.pri
+allSettings__sameModule2.smt2	sat	VALID	sat	0.036	LIA	AE	3	2	quantifier	testcases/allSettings/sameModule2.pri
+allSettings__sameModule3.smt2	sat	VALID	sat	0.072	LIA	AE	3	3	bool-eq,quantifier	testcases/allSettings/sameModule3.pri
+allSettings__simpleEq0.smt2	sat	VALID	sat	0.037	LIA	A	2	1	quantifier	testcases/allSettings/simpleEq0.pri
+allSettings__simpleEq1.smt2	unsat	VALID	unsat	0.038	QF_LIA	-	6	10		testcases/allSettings/simpleEq1.pri
+allSettings__simpleEq2.smt2	sat	VALID	sat	0.043	LIA	E	2	3	quantifier	testcases/allSettings/simpleEq2.pri
+allSettings__simpleEq4.smt2	unsat	VALID	unsat	0.042	LIA	A	5	7	quantifier	testcases/allSettings/simpleEq4.pri
+allSettings__simpleEq5.smt2	sat	VALID	sat	0.043	QF_LIA	-	2	4		testcases/allSettings/simpleEq5.pri
+allSettings__simpleEq6.smt2	sat	VALID	sat	0.042	QF_LIA	-	2	4		testcases/allSettings/simpleEq6.pri
+allSettings__simpleEq9.smt2	sat	VALID	sat	0.042	LIA	E	2	2	quantifier	testcases/allSettings/simpleEq9.pri
+allSettings__simplify19.smt2	unsat	VALID	timeout	60.011	LIA	A	2	21	quantifier	testcases/allSettings/simplify19.pri
+allSettings__simplifyInequalities0.smt2	unsat	VALID	unsat	0.045	QF_LIA	-	2	2	bool-eq	testcases/allSettings/simplifyInequalities0.pri
+allSettings__simplifyInequalities1.smt2	unsat	VALID	unsat	0.042	QF_LIA	-	2	4		testcases/allSettings/simplifyInequalities1.pri
+allSettings__simplifyInequalities2.smt2	unsat	VALID	unsat	0.042	QF_LIA	-	1	4	bool-eq	testcases/allSettings/simplifyInequalities2.pri
+allSettings__simplifyInequalities3.smt2	unsat	VALID	unsat	0.021	QF_LIA	-	1	2	bool-eq	testcases/allSettings/simplifyInequalities3.pri
+allSettings__simplifyInequalities4.smt2	unsat	VALID	unsat	0.053	QF_LIA	-	2	5	bool-eq	testcases/allSettings/simplifyInequalities4.pri
+allSettings__vocabularyBug.smt2	sat	VALID	sat	0.056	LIA	AE	4	7	quantifier	testcases/allSettings/vocabularyBug.pri
+mostGeneralConstraint__splitting.smt2	sat	VALID	sat	0.058	LIA	A	3	9	quantifier	testcases/mostGeneralConstraint/splitting.pri
+nia__ineqs_simplify0.smt2	unsat	VALID	unsat	0.020	QF_LIA	-	2	2		testcases/nia/ineqs_simplify0.pri
+nia__ineqs_simplify1.smt2	unsat	VALID	unsat	0.020	QF_LIA	-	2	4		testcases/nia/ineqs_simplify1.pri
+nia__ineqs_simplify2.smt2	unsat	VALID	unsat	0.020	QF_LIA	-	1	4	bool-eq	testcases/nia/ineqs_simplify2.pri
+nia__ineqs_simplify3.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	1	2	bool-eq	testcases/nia/ineqs_simplify3.pri
+nia__ineqs_simplify4.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	2	5		testcases/nia/ineqs_simplify4.pri
+nia__inequations0.smt2	unsat	VALID	unsat	0.021	QF_LIA	-	2	5		testcases/nia/inequations0.pri
+nia__inequations2.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	1	3		testcases/nia/inequations2.pri
+nia__inequations3.smt2	unsat	VALID	unsat	0.022	QF_LIA	-	2	3		testcases/nia/inequations3.pri
+nia__simplify12.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	3	27		testcases/nia/simplify12.pri
+nia__simplify15.smt2	unsat	VALID	unsat	0.020	QF_LIA	-	2	2		testcases/nia/simplify15.pri
+nia__simplify17.smt2	unsat	VALID	unsat	0.020	QF_LIA	-	2	2		testcases/nia/simplify17.pri
+nia__simplify18.smt2	unsat	VALID	unsat	0.037	LIA	A	2	8	quantifier	testcases/nia/simplify18.pri
+nia__simplify19.smt2	unsat	VALID	timeout	60.011	LIA	A	2	21	quantifier	testcases/nia/simplify19.pri
+nia__simplify20.smt2	unsat	VALID	unsat	0.023	LIA	A	5	7	quantifier	testcases/nia/simplify20.pri
+nia__simplify27.smt2	sat	INVALID	sat	0.022	QF_LIA	-	2	4		testcases/nia/simplify27.pri
+nia__simplify6.smt2	unsat	VALID	unsat	0.019	QF_LIA	-	1	2		testcases/nia/simplify6.pri
+nia__subsumptionExample.smt2	unsat	VALID	unsat	0.022	QF_LIA	-	1	6		testcases/nia/subsumptionExample.pri
+quantifiers__qe0.smt2	sat	INVALID	sat	0.020	QF_LIA	-	2	0		testcases/quantifiers/qe0.pri
+quantifiers__qe1.smt2	unsat	VALID	unsat	0.021	QF_LIA	-	2	0		testcases/quantifiers/qe1.pri
+quantifiers__qe10.smt2	sat	VALID	sat	0.019	QF_LIA	-	2	0		testcases/quantifiers/qe10.pri
+quantifiers__qe11.smt2	sat	VALID	sat	0.021	QF_LIA	-	2	0		testcases/quantifiers/qe11.pri
+quantifiers__qe12.smt2	unsat	INVALID	unsat	0.021	QF_LIA	-	2	0		testcases/quantifiers/qe12.pri
+quantifiers__qe13.smt2	sat	VALID	sat	0.020	LIA	E	2	4	quantifier	testcases/quantifiers/qe13.pri
+quantifiers__qe14.smt2	sat	VALID	sat	0.020	LIA	A	2	4	quantifier	testcases/quantifiers/qe14.pri
+quantifiers__qe15.smt2	sat	VALID	sat	0.021	LIA	E	2	4	quantifier	testcases/quantifiers/qe15.pri
+quantifiers__qe2.smt2	sat	INVALID	sat	0.021	QF_LIA	-	2	0		testcases/quantifiers/qe2.pri
+quantifiers__qe20.smt2	sat	VALID	sat	0.021	QF_LIA	-	2	4		testcases/quantifiers/qe20.pri
+quantifiers__qe21.smt2	sat	VALID	sat	0.021	LIA	E	2	4	quantifier	testcases/quantifiers/qe21.pri
+quantifiers__qe22.smt2	unsat	INVALID	unsat	0.021	LIA	E	2	4	quantifier	testcases/quantifiers/qe22.pri
+quantifiers__qe3.smt2	sat	INVALID	sat	0.020	LIA	A	2	4	quantifier	testcases/quantifiers/qe3.pri
+quantifiers__qe4.smt2	sat	INVALID	sat	0.020	LIA	E	2	4	quantifier	testcases/quantifiers/qe4.pri
+quantifiers__qe5.smt2	sat	INVALID	sat	0.021	LIA	E	2	4	quantifier	testcases/quantifiers/qe5.pri
+special__dnf-constraint.smt2	sat	VALID	sat	0.020	QF_LIA	-	2	2		testcases/special/dnf-constraint.pri
+unprovable__cryptarithm.smt2	sat	INVALID	sat	0.023	QF_LIA	-	10	14		testcases/unprovable/cryptarithm.pri
+unprovable__cryptarithm4.smt2	sat	INVALID	sat	0.540	QF_LIA	-	10	14		testcases/unprovable/cryptarithm4.pri
+unprovable__omegaBug.smt2	unsat	VALID	unsat	0.021	LIA	E	4	17	quantifier	testcases/unprovable/omegaBug.pri
+unprovable__simpleEq10.smt2	unsat	INVALID	timeout	60.014	LIA	EAE	9	6	quantifier	testcases/unprovable/simpleEq10.pri
+unprovable__simpleEq7.smt2	sat	INVALID	sat	0.021	LIA	A	2	3	quantifier	testcases/unprovable/simpleEq7.pri
+unprovable__simpleEq8.smt2	unsat	INVALID	unsat	0.020	LIA	E	2	3	quantifier	testcases/unprovable/simpleEq8.pri
+unprovable__wrongEqualities0.smt2	unsat	INVALID	unsat	0.018	LIA	A	2	0	quantifier	testcases/unprovable/wrongEqualities0.pri
+unprovable__wrongEqualities1.smt2	unsat	INVALID	unsat	0.018	LIA	A	2	0	quantifier	testcases/unprovable/wrongEqualities1.pri
+unprovable__wrongInequalities0.smt2	sat	INVALID	sat	0.020	QF_LIA	-	2	2	bool-eq	testcases/unprovable/wrongInequalities0.pri
+unprovable__wrongInequalities1.smt2	sat	INVALID	sat	0.021	QF_LIA	-	1	4	bool-eq	testcases/unprovable/wrongInequalities1.pri
+unprovable__wrongInequalities2.smt2	unsat	INVALID	unsat	0.022	LIA	AE	2	2	quantifier	testcases/unprovable/wrongInequalities2.pri
+unprovable__wrongInequalities3.smt2	sat	INVALID	sat	0.018	LIA	E	2	0	quantifier	testcases/unprovable/wrongInequalities3.pri
+unprovable__wrongInequalities4.smt2	unsat	INVALID	unsat	0.020	LIA	E	2	3	quantifier	testcases/unprovable/wrongInequalities4.pri
+unprovable__wrongInequalities6.smt2	sat	INVALID	sat	0.022	QF_LIA	-	2	2		testcases/unprovable/wrongInequalities6.pri
+unprovable__wrongNameResolution.smt2	unsat	INVALID	unsat	0.018	LIA	EA	1	0	quantifier	testcases/unprovable/wrongNameResolution.pri

@@ -1,0 +1,17 @@
+; Converted from Princess testcases/allSettings/simplify19.pri by pri2smt.py
+; Princess, Copyright (c) 2009-2021 Philipp Ruemmer, BSD-3-Clause
+(set-logic LIA)
+(set-info :status unsat)
+(declare-fun x0 () Int)
+(declare-fun x1 () Int)
+(declare-fun x2 () Int)
+(declare-fun x3 () Int)
+(declare-fun x4 () Int)
+(declare-fun x5 () Int)
+(declare-fun x6 () Int)
+(declare-fun x7 () Int)
+(declare-fun x8 () Int)
+(declare-fun x9 () Int)
+(assert (not (=> (= x0 (+ (* 5 x1) 1)) (=> (= (* 4 x1) (+ (* 5 x2) 1)) (=> (= (* 4 x2) (+ (* 5 x3) 1)) (=> (= (* 4 x3) (+ (* 5 x4) 1)) (=> (= (* 4 x4) (+ (* 5 x5) 1)) (=> (= (* 4 x5) (+ (* 5 x6) 1)) (=> (= (* 4 x6) (+ (* 5 x7) 1)) (=> (= (* 4 x7) (+ (* 5 x8) 1)) (=> (= (* 4 x8) (+ (* 5 x9) 1)) (exists ((c Int)) (= (+ x0 4) (* c 1953125))))))))))))))
+(check-sat)
+(exit)
