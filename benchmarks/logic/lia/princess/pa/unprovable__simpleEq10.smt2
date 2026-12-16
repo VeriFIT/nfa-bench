@@ -1,0 +1,17 @@
+; Converted from Princess testcases/unprovable/simpleEq10.pri by pri2smt.py
+; Princess, Copyright (c) 2009-2021 Philipp Ruemmer, BSD-3-Clause
+(set-logic LIA)
+(set-info :status unsat)
+(declare-fun c0 () Int)
+(declare-fun c1 () Int)
+(declare-fun c2 () Int)
+(declare-fun c3 () Int)
+(declare-fun c4 () Int)
+(declare-fun c5 () Int)
+(declare-fun c6 () Int)
+(declare-fun c7 () Int)
+(declare-fun c8 () Int)
+(declare-fun c9 () Int)
+(assert (exists ((x3 Int)) (forall ((x2 Int)) (exists ((x1 Int)) (exists ((x0 Int)) (and (= (+ (+ (+ (+ (+ (+ (+ (+ (* 5 x0) (* 19 x1)) (* (- 15) x2)) (* (- 6) x3)) (* 6 c7)) (* 3 c5)) (* 9 c3)) (* (- 4) c2)) (* (- 36) c1)) 0) (= (+ (+ (+ (+ (+ (+ (+ (* 38 x1) (* (- 16) x2)) (* (- 9) x3)) (* 9 c7)) (* (- 4) c5)) (* 11 c3)) (* (- 8) c2)) (* (- 54) c1)) 0) (= (+ (* 10 c5) (* 9 c3)) 0) (not (= (+ (+ (+ (+ (+ (* 37 x0) (* 5 x2)) x3) (* 9 c7)) (* (- 2) c3)) (* (- 3) c2)) 0)) (not (= (+ (+ (+ (+ (+ (* 9 x0) (* 7 c8)) (* (- 17) c7)) (* (- 14) c5)) (* 9 c3)) (* 19 c2)) 0)) (not (= (+ (+ (+ (+ (* 8 x0) (* (- 6) x3)) (* 14 c5)) (* 15 c1)) (- 9)) 0)) (not (= (+ (+ (+ (* 7 x0) (* 7 x3)) (* (- 3) c2)) (* 13 c1)) 0)) (not (= (+ (+ (+ (+ (+ (+ (+ (* 6 x0) (* (- 14) x1)) (* 6 x2)) (* 11 x3)) (* 12 c8)) (* 32 c7)) (* (- 14) c2)) (* 19 c1)) 0)) (not (= (+ (+ (+ (+ (+ (* 16 x1) (* (- 2) c8)) (* 17 c7)) (* 10 c5)) (* (- 23) c2)) (* 19 c1)) 0)) (not (= (+ (+ (+ (+ (* 12 x3) (* 20 c7)) (* 12 c3)) (* (- 1) c2)) 15) 0)) (not (= c3 0))))))))
+(check-sat)
+(exit)

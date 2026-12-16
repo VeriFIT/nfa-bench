@@ -1,0 +1,17 @@
+; Converted from Princess testcases/unprovable/cryptarithm.pri by pri2smt.py
+; Princess, Copyright (c) 2009-2021 Philipp Ruemmer, BSD-3-Clause
+(set-logic QF_LIA)
+(set-info :status sat)
+(declare-fun W () Int)
+(declare-fun A () Int)
+(declare-fun S () Int)
+(declare-fun H () Int)
+(declare-fun Y () Int)
+(declare-fun O () Int)
+(declare-fun U () Int)
+(declare-fun R () Int)
+(declare-fun N () Int)
+(declare-fun D () Int)
+(assert (not (=> (and (<= 0 W) (<= W 9) (<= 0 A) (<= A 9) (<= 0 S) (<= S 9) (<= 0 H) (<= H 9) (<= 0 Y) (<= Y 9) (<= 0 O) (<= O 9) (<= 0 U) (<= U 9) (<= 0 R) (<= R 9) (<= 0 N) (<= N 9) (<= 0 D) (<= D 9) (= (+ (+ (+ (+ (+ (+ (+ (* 1000 W) (* 100 A)) (* 10 S)) H) (* 1000 Y)) (* 100 O)) (* 10 U)) R) (+ (+ (+ (+ (* 10000 H) (* 1000 A)) (* 100 N)) (* 10 D)) S))) false)))
+(check-sat)
+(exit)

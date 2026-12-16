@@ -1,0 +1,12 @@
+(declare-const havoc Int)
+(declare-const |y'| Int)
+(assert (and (<= (- havoc) 0) (= (+ |y'| (- havoc) 1) 0)
+               (not (exists ((K?1?1 Int))
+                     (and (<= (- K?1?1) 0)
+                            (not (exists ((|y'?2?2| Int))
+                                  (and (= (+ K?1?1 |y'?2?2| (- havoc)) 0)
+                                         (exists ((|y'?3?3| Int))
+                                          (and (<= (- |y'?2?2|) 0)
+                                                 (= (+ (- |y'?2?2|) |y'?3?3|
+                                                         1) 0)))))))))))
+(check-sat)

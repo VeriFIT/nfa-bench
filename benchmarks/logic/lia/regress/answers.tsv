@@ -1,0 +1,228 @@
+file	status	given	z3	z3_seconds	logic	alternation	max_k	max_bits	features
+cvc5/test/regress/cli/regress0/arith/arith-min-max-static-learn.smt2	unsat	unsat	unsat	0.022	ALL	-	2	3	define-fun,ite-int,let
+cvc5/test/regress/cli/regress0/arith/arith-tighten-2.smt2	unsat	unsat	unsat	0.021	QF_LIA	-	2	1	
+cvc5/test/regress/cli/regress0/arith/dd_cs_dekker.smt2	unsat	unsat	unsat	0.019	ALL	-	3	2	mod
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-014.cvc.smt2	sat	sat	sat	0.023	ALL	-	4	5	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-015.cvc.smt2	sat	sat	sat	0.028	ALL	-	4	5	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-021.cvc.smt2	sat	sat	sat	0.055	ALL	-	4	5	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-023.cvc.smt2	sat	sat	sat	0.051	ALL	-	4	5	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-025.cvc.smt2	sat	sat	sat	0.060	ALL	-	4	5	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-042.cvc.smt2	unsat	unsat	unsat	0.040	ALL	-	4	6	set-option
+cvc5/test/regress/cli/regress0/arith/integers/arith-int-079.cvc.smt2	unsat	unsat	unsat	0.055	ALL	-	4	5	const-expr-factor,let,set-option
+cvc5/test/regress/cli/regress0/arith/issue3412.smt2	sat	sat	sat	0.037	QF_NIA	-	0	1	div
+cvc5/test/regress/cli/regress0/arith/miplib.cvc.smt2	sat	sat	sat	0.048	ALL	-	1	5	bool,set-option
+cvc5/test/regress/cli/regress0/arith/miplib2.cvc.smt2	sat	sat	sat	0.054	ALL	-	1	5	bool,set-option
+cvc5/test/regress/cli/regress0/arith/miplib4.cvc.smt2	sat	sat	sat	0.050	ALL	-	1	4	bool,set-option
+cvc5/test/regress/cli/regress0/arith/mod-neg-rewrite.smt2	unsat	unsat	unsat	0.039	QF_NIA	-	3	7	mod
+cvc5/test/regress/cli/regress0/arith/mod-simp.smt2	unsat	unsat	unsat	0.038	QF_NIA	-	3	4	mod
+cvc5/test/regress/cli/regress0/bug365.smt2	unsat	unsat	unsat	0.044	QF_LIA	-	0	3	let
+cvc5/test/regress/cli/regress0/bug383.smt2	sat	sat	sat	0.047	QF_LIA	-	2	3	
+cvc5/test/regress/cli/regress0/bv/abstract/unsatcore1.smt2	unsat	unsat	unsat	0.033	BV	E	0	0	bool,bool-eq,distinct,quantifier
+cvc5/test/regress/cli/regress0/bv/bool-model.smt2	sat	sat	sat	0.044	QF_BV	-	0	0	bool,xor
+cvc5/test/regress/cli/regress0/bv/bv-abstr-bug2.smt2	sat	sat	sat	0.038	QF_NIA	-	1	0	bool
+cvc5/test/regress/cli/regress0/bv/int_to_bv_10080_ite.smt2	sat	sat	sat	0.042	QF_LIA	-	3	0	ite-int
+cvc5/test/regress/cli/regress0/bv/int_to_bv_model.smt2	sat	sat	sat	0.055	QF_NIA	-	2	8	
+cvc5/test/regress/cli/regress0/bv/int_to_bv_model2.smt2	sat	sat	sat	0.048	QF_NIA	-	1	0	
+cvc5/test/regress/cli/regress0/bv/issue8654-bitblast-quant-exc.smt2	unsat	-	unsat	0.047	BV	A	0	0	bool,quantifier
+cvc5/test/regress/cli/regress0/chained-equality.smt2	unsat	unsat	unsat	0.033	QF_UF	-	0	0	bool,bool-eq,set-option
+cvc5/test/regress/cli/regress0/cores/issue8822-arith-static-learn.smt2	unsat	unsat	unsat	0.045	ALL	-	2	1	bool,ite-int
+cvc5/test/regress/cli/regress0/dump-unsat-core-full.smt2	unsat	unsat	unsat	0.027	QF_LIA	-	2	0	
+cvc5/test/regress/cli/regress0/fmf/sat-logic.smt2	sat	sat	sat	0.021	SAT	AE	0	0	bool,bool-eq,quantifier
+cvc5/test/regress/cli/regress0/fmf/sort-infer-typed-082718.smt2	unsat	unsat	unsat	0.021	ALL	A	1	4	quantifier
+cvc5/test/regress/cli/regress0/int-to-bv/neg-consts.smt2	sat	sat	sat	0.027	QF_NIA	-	2	1	
+cvc5/test/regress/cli/regress0/int-to-bv/overflow.smt2	unsat	unknown	unsat	0.021	QF_NIA	-	2	1	
+cvc5/test/regress/cli/regress0/issue4010-sort-inf-var.smt2	sat	sat	sat	0.022	ALL	-	0	0	bool
+cvc5/test/regress/cli/regress0/issue5540-2-dump-model.smt2	sat	sat	sat	0.020	UFLIA	-	0	0	bool
+cvc5/test/regress/cli/regress0/model-core-non-implied.smt2	sat	sat	sat	0.023	QF_LIA	-	2	1	
+cvc5/test/regress/cli/regress0/opt-abd-no-use.smt2	sat	sat	sat	0.022	QF_LIA	-	1	0	set-option
+cvc5/test/regress/cli/regress0/options/safe-options-fatal.smt2	sat	-	sat	0.020	ALL	-	0	0	set-option
+cvc5/test/regress/cli/regress0/options/safe-options2.smt2	sat	-	sat	0.020	ALL	-	0	0	
+cvc5/test/regress/cli/regress0/options/safe-options3.smt2	sat	sat	sat	0.020	ALL	-	0	0	
+cvc5/test/regress/cli/regress0/options/safe-opts-warn.smt2	sat	-	sat	0.020	ALL	-	0	0	
+cvc5/test/regress/cli/regress0/parser/bang-lex.smt2	unsat	unsat	unsat	0.025	ALL	-	1	0	
+cvc5/test/regress/cli/regress0/parser/force_logic_success.smt2	sat	sat	sat	0.020	-	-	0	0	
+cvc5/test/regress/cli/regress0/parser/get-model-after-declare.smt2	sat	sat	sat	0.023	ALL	-	1	0	set-option
+cvc5/test/regress/cli/regress0/parser/non-std-char.smt2	sat	sat	sat	0.020	ABVFP	-	0	0	
+cvc5/test/regress/cli/regress0/parser/quoted-define-fun.smt2	sat	sat	sat	0.020	QF_BV	-	0	0	define-fun
+cvc5/test/regress/cli/regress0/parser/stdout-diag.smt2	sat	-	sat	0.020	QF_BV	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/parser/version2.7.smt2	sat	sat	sat	0.019	ALL	-	0	0	
+cvc5/test/regress/cli/regress0/preprocess/issue6754-tpp.smt2	unsat	unsat	unsat	0.020	ALL	-	3	2	bool,ite-int,mod
+cvc5/test/regress/cli/regress0/preprocess/preprocess_01.cvc.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_03.cvc.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_04.cvc.smt2	unsat	unsat	unsat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_05.cvc.smt2	sat	sat	sat	0.022	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_07.cvc.smt2	sat	sat	sat	0.022	ALL	-	0	0	bool,bool-eq,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_08.cvc.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,bool-eq,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_09.cvc.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,bool-eq,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_14.cvc.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/preprocess_15.cvc.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue304-circuit-prop-xor.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option,xor
+cvc5/test/regress/cli/regress0/preprocess/proj-issue305-circuit-prop-ite-a.smt2	sat	sat	sat	0.020	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue305-circuit-prop-ite-b.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue305-circuit-prop-ite-c.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue305-circuit-prop-ite-d.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue309-circuit-prop-ite.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue684.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	xor
+cvc5/test/regress/cli/regress0/preprocess/proj-issue685-gn.smt2	sat	sat	sat	0.020	ALL	-	0	0	set-option
+cvc5/test/regress/cli/regress0/preprocess/proj-issue749-ensureRew.smt2	sat	sat	sat	0.021	QF_ABVFFLIA	-	1	1	bool,ite-int
+cvc5/test/regress/cli/regress0/printer/learned-lit-output.smt2	sat	sat	sat	0.024	ALL	-	1	4	
+cvc5/test/regress/cli/regress0/printer/normalize.smt2	sat	unknown	sat	0.023	ALL	-	2	3	
+cvc5/test/regress/cli/regress0/printer/post-asserts-output.smt2	sat	-	sat	0.020	ALL	-	1	0	
+cvc5/test/regress/cli/regress0/printer/pre-asserts-output.smt2	sat	-	sat	0.020	ALL	-	1	0	
+cvc5/test/regress/cli/regress0/printer/print_options_auto.smt2	sat	sat	sat	0.020	QF_LRA	-	0	0	
+cvc5/test/regress/cli/regress0/printer/print_subs.smt2	sat	sat	sat	0.023	ALL	-	2	3	
+cvc5/test/regress/cli/regress0/printer/print_trusted_proof_steps.smt2	unsat	-	unsat	0.020	ALL	-	0	1	set-option
+cvc5/test/regress/cli/regress0/proofs/RF-11-aci-norm-ndet.smt2	unsat	unsat	unsat	0.022	QF_LIA	-	3	1	
+cvc5/test/regress/cli/regress0/proofs/alethe-contra-or-premise.smt2	unsat	unsat	unsat	0.021	QF_NIA	-	3	2	mod
+cvc5/test/regress/cli/regress0/proofs/arith-div-total-over-mod.smt2	unsat	unsat	unsat	0.023	QF_NIA	-	3	3	div,mod
+cvc5/test/regress/cli/regress0/proofs/assume-false-final-step-check.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	
+cvc5/test/regress/cli/regress0/proofs/assume-false-final-step.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	set-option
+cvc5/test/regress/cli/regress0/proofs/dd.63058_aa742630eef64f949de269382c1f9035_25_UFDTNIA.smt2	unsat	unsat	unsat	0.021	ALL	-	3	2	bool,mod
+cvc5/test/regress/cli/regress0/proofs/dd.fastclose.smt2	unsat	unsat	unsat	0.020	ALL	EA	0	0	quantifier
+cvc5/test/regress/cli/regress0/proofs/dd.fastclose2.smt2	unsat	unsat	unsat	0.020	ALL	EA	0	0	quantifier
+cvc5/test/regress/cli/regress0/proofs/exists-shadow-simple.smt2	unsat	unsat	unsat	0.020	ADTLIRA	E	0	0	quantifier
+cvc5/test/regress/cli/regress0/proofs/issue12709-open-sat-proof.smt2	unsat	unsat	unsat	0.020	QF_UF	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/macro-eq-const-eq.smt2	unsat	unsat	unsat	0.032	ALL	-	1	4	bool-eq,distinct
+cvc5/test/regress/cli/regress0/proofs/other-optResRecons-corner-case.smt2	unsat	-	unsat	0.021	ALL	-	0	0	bool
+cvc5/test/regress/cli/regress0/proofs/proj-issue342-eager-checking-no-proof-checking.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	set-option
+cvc5/test/regress/cli/regress0/proofs/proj-issue536-proof-pedantic.smt2	unsat	unsat	unsat	0.020	ALL	-	0	0	set-option
+cvc5/test/regress/cli/regress0/proofs/proj-issue711-open-sat-proof.smt2	unsat	unsat	unsat	0.024	QF_LIA	-	2	1	bool,distinct,ite-int
+cvc5/test/regress/cli/regress0/proofs/proj-issue773-nnf-double-neg.smt2	unsat	unsat	unsat	0.021	ALL	AE	0	0	bool,quantifier,xor
+cvc5/test/regress/cli/regress0/proofs/proj-issue777-open-sat-proof.smt2	unsat	unsat	unsat	0.020	QF_UF	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/qgu-fuzz-1-bool-sat.smt2	unsat	unsat	unsat	0.020	QF_UF	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/qgu-fuzz-2-bool-chainres-checking.smt2	unsat	unsat	unsat	0.022	ALL	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/qgu-fuzz-3-chainres-checking.smt2	unsat	unsat	unsat	0.022	ALL	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/qgu-fuzz-4-bool-chainres-postprocessing-singleton.smt2	unsat	unsat	unsat	0.021	ALL	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/proofs/qgu-fuzz-5-bool-open-sat.smt2	unsat	unsat	unsat	0.021	ALL	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress0/prop/proj-issue673-partitions-cadical.smt2	sat	sat	sat	0.020	ALL	-	0	0	define-fun,set-option
+cvc5/test/regress/cli/regress0/prop/red-psyco-134.smt2	sat	sat	sat	0.021	LIA	A	1	1	bool,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/ARI176e1.smt2	unsat	unsat	unsat	0.024	LIA	A	2	5	quantifier
+cvc5/test/regress/cli/regress0/quantifiers/ari056.smt2	unsat	unsat	unsat	0.021	UFNIRA	A	1	4	quantifier
+cvc5/test/regress/cli/regress0/quantifiers/clock-10.smt2	unsat	unsat	unsat	0.025	LIA	A	3	4	quantifier
+cvc5/test/regress/cli/regress0/quantifiers/clock-3.smt2	unsat	unsat	unsat	0.025	LIA	A	3	2	quantifier
+cvc5/test/regress/cli/regress0/quantifiers/dd_O512_prefix_sum_var_elim.smt2	unsat	unsat	unsat	0.022	ALL	EAE	2	0	bool,bool-eq,ite-int,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/dd_p15_dio_lemma.smt2	unsat	unsat	unsat	0.026	ALL	A	3	2	div,mod,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/dd_psyco_186-ineq-elim.smt2	unsat	unsat	unsat	0.025	ALL	A	2	1	bool,ite-int,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/issue12252-var-elim-shadow-min.smt2	unsat	unsat	unsat	0.021	ALL	AEA	0	0	bool,bool-eq,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/issue12252-var-elim-shadow.smt2	unsat	unsat	unsat	0.021	ALL	AEA	0	0	bool,bool-eq,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/issue5693-prenex.smt2	unsat	unsat	unsat	0.025	ALL	AE	0	0	bool,bool-eq,quantifier,set-option,xor
+cvc5/test/regress/cli/regress0/quantifiers/issue8159-3-qext-nterm.smt2	sat	sat	sat	0.022	NIA	A	0	0	bool,quantifier,set-option
+cvc5/test/regress/cli/regress0/quantifiers/issue8227-subs-shadow.smt2	sat	sat	sat	0.022	ALL	E	0	0	bool,bool-eq,quantifier,xor
+cvc5/test/regress/cli/regress0/quantifiers/miniscope-ite.smt2	unsat	unsat	unsat	0.026	ALL	A	2	2	quantifier
+cvc5/test/regress/cli/regress0/quantifiers/proj-issue283-abs-exists.smt2	sat	sat	sat	0.026	ALL	E	2	0	abs,bool,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/proj-issue283-abs.smt2	unsat	unsat	unsat	0.027	ALL	A	2	0	abs,quantifier
+cvc5/test/regress/cli/regress0/quantifiers/var-elim-ineq-simple.smt2	unsat	unsat	unsat	0.028	ALL	A	2	2	quantifier
+cvc5/test/regress/cli/regress0/simple-dump-model.smt2	sat	sat	sat	0.023	QF_LIA	-	2	1	
+cvc5/test/regress/cli/regress0/smallcnf.cvc.smt2	sat	sat	sat	0.022	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/smt2output.smt2	sat	sat	sat	0.022	-	-	0	0	bool
+cvc5/test/regress/cli/regress0/test11.cvc.smt2	unsat	unsat	unsat	0.022	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/uf/distinct-elim-threshold-unsat.smt2	unsat	unsat	unsat	0.024	QF_UFLIA	-	2	0	distinct
+cvc5/test/regress/cli/regress0/uf/distinct-true.smt2	unsat	unsat	unsat	0.021	QF_UFLIA	-	0	3	distinct
+cvc5/test/regress/cli/regress0/uf/lazy-distinct-not-unsat.smt2	unsat	unsat	unsat	0.023	QF_UFLIA	-	2	0	distinct
+cvc5/test/regress/cli/regress0/uf/lazy-distinct-not.smt2	sat	sat	sat	0.026	QF_UFLIA	-	2	0	distinct
+cvc5/test/regress/cli/regress0/uf/lazy-distinct.smt2	unsat	unsat	unsat	0.024	QF_UFLIA	-	2	0	distinct
+cvc5/test/regress/cli/regress0/uf20-03.cvc.smt2	sat	sat	sat	0.023	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress0/unconstrained/4481.smt2	unsat	unsat	unsat	0.023	ALL	-	3	2	div
+cvc5/test/regress/cli/regress0/unconstrained/issue4644.smt2	sat	sat	sat	0.022	ALL	-	0	0	bool,bool-eq,distinct
+cvc5/test/regress/cli/regress0/unconstrained/mult1.smt2	sat	sat	sat	0.023	QF_LIA	-	1	1	
+cvc5/test/regress/cli/regress0/use_approx/approx-branch-depth-range.smt2	sat	sat	sat	0.026	QF_LIA	-	2	16	set-option
+cvc5/test/regress/cli/regress0/use_approx/issue2429_approx.smt2	sat	sat	sat	0.024	QF_UFLIA	-	2	3	
+cvc5/test/regress/cli/regress0/use_approx/siegel-nl-bases_approx.smt2	sat	sat	sat	0.029	QF_NIA	-	2	0	bool
+cvc5/test/regress/cli/regress1/arith/issue789.smt2	sat	sat	sat	0.032	QF_LIA	-	2	5	bool-eq,let
+cvc5/test/regress/cli/regress1/arith/issue9126-nb-alloc.smt2	sat	sat	sat	0.024	AUFNIRA	-	4	1	
+cvc5/test/regress/cli/regress1/arith/miplib3.cvc.smt2	sat	sat	sat	0.026	ALL	-	1	5	bool,set-option
+cvc5/test/regress/cli/regress1/arith/pbrewrites-test.smt2	sat	sat	sat	0.039	QF_LIA	-	2	1	
+cvc5/test/regress/cli/regress1/arith/problem__003.smt2	sat	sat	sat	0.058	QF_LIA	-	8	6	let
+cvc5/test/regress/cli/regress1/arith/proj-issue158.smt2	sat	sat	sat	0.024	NIA	-	1	0	set-option
+cvc5/test/regress/cli/regress1/bug425.cvc.smt2	sat	sat	sat	0.053	ALL	-	0	0	bool,let,set-option
+cvc5/test/regress/cli/regress1/fmf/issue4068-si-qf.smt2	sat	sat	sat	0.024	QF_UFNIA	-	1	0	bool-eq
+cvc5/test/regress/cli/regress1/fmf/issue6744-3-unc-bool-var.smt2	sat	sat	sat	0.025	UFC	AE	0	0	bool,quantifier,xor
+cvc5/test/regress/cli/regress1/hole6.cvc.smt2	unsat	unsat	unsat	0.025	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress1/issue7902-abd-subsolver-uc.smt2	sat	sat	sat	0.021	ALL	-	0	0	bool,bool-eq
+cvc5/test/regress/cli/regress1/nl/iand-big-gran.smt2	sat	-	sat	0.021	QF_NIA	-	0	0	
+cvc5/test/regress/cli/regress1/proofs/open-pf-tr-conjoin.smt2	unsat	unsat	unsat	0.023	ALL	-	2	1	bool,bool-eq,distinct,ite-int
+cvc5/test/regress/cli/regress1/quantifiers/006-cbqi-ite.smt2	unsat	unsat	unsat	0.063	LIA	E	4	1	bool,bool-eq,ite-int,let,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/015-psyco-pp.smt2	sat	sat	sat	0.034	LIA	E	2	1	bool,bool-eq,ite-int,let,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/cbqi-sdlx-fixpoint-3-dd.smt2	unsat	unsat	unsat	0.025	LIA	AE	2	2	bool-eq,ite-int,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/dd_verisec-dt-sygus.smt2	unsat	unsat	timeout	60.020	NIA	A	4	26	mod,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/issue10373-cegqi-abs.smt2	unsat	unsat	unsat	0.020	LIA	A	2	0	abs,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/issue4062-cegqi-aux.smt2	sat	sat	sat	0.020	NIA	-	2	10	abs,set-option
+cvc5/test/regress/cli/regress1/quantifiers/issue4433-nqe.smt2	unsat	unsat	unsat	0.018	LIA	AE	2	1	ite-int,quantifier,set-option,xor
+cvc5/test/regress/cli/regress1/quantifiers/issue4849-nqe.smt2	sat	sat	sat	0.018	LIA	AE	2	1	ite-int,quantifier,set-option
+cvc5/test/regress/cli/regress1/quantifiers/issue5279-nqe.smt2	unsat	unsat	unsat	0.014	LIA	A	2	1	bool,ite-int,quantifier,set-option
+cvc5/test/regress/cli/regress1/quantifiers/lia-witness-div-pp.smt2	unsat	unsat	timeout	60.012	NIA	E	14	33	mod,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/psyco-196.smt2	sat	sat	sat	0.137	LIA	E	2	1	bool,ite-int,let,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/repair-const-nterm.smt2	unsat	unsat	unsat	0.035	LIA	A	2	2	ite-int,quantifier
+cvc5/test/regress/cli/regress1/quantifiers/sygus-infer-nested.smt2	sat	sat	sat	0.051	LIA	AE	2	1	quantifier
+cvc5/test/regress/cli/regress1/sygus/issue3201.smt2	unsat	unsat	unsat	0.015	ALL	-	0	0	bool
+cvc5/test/regress/cli/regress1/sygus/issue3644.smt2	sat	sat	sat	0.017	LIA	AE	2	2	quantifier
+cvc5/test/regress/cli/regress1/sygus/proj-issue135.smt2	sat	sat	sat	0.037	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress1/sym/sym2.smt2	sat	sat	sat	0.025	ALL	-	5	4	
+cvc5/test/regress/cli/regress1/sym/sym4.smt2	sat	sat	sat	0.028	QF_LIA	-	17	9	
+cvc5/test/regress/cli/regress1/sym/sym6.smt2	sat	sat	sat	0.027	ALL	-	5	4	
+cvc5/test/regress/cli/regress2/DTP_k2_n35_c175_s15.smt2	sat	sat	sat	0.072	QF_IDL	-	2	7	let
+cvc5/test/regress/cli/regress2/hole7.cvc.smt2	unsat	unsat	unsat	0.070	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress2/hole8.cvc.smt2	unsat	unsat	unsat	0.669	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress3/arith_prp-13-24.smt2	unsat	unsat	unsat	0.946	QF_LIA	-	3	31	ite-int,let,set-option
+cvc5/test/regress/cli/regress3/hole10.cvc.smt2	unsat	unsat	unsat	12.383	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress3/hole9.cvc.smt2	unsat	unsat	unsat	2.337	ALL	-	0	0	bool,set-option
+cvc5/test/regress/cli/regress3/lpsat-goal-9.smt2	unsat	unsat	unsat	0.336	QF_IDL	-	2	4	bool,bool-eq,let
+princess/testcases/smtlib-parser/MULTIPLIER_2.msat.smt2	unsat	unsat	unsat	0.029	QF_LIA	-	3	4	bool,let
+princess/testcases/smtlib-parser/boolean-quant.smt2	unsat	unsat	unsat	0.022	AUFLIA	A	0	0	bool,quantifier
+princess/testcases/smtlib-parser/correct-eq.smt2	unsat	unsat	unsat	0.022	AUFLIA	-	0	0	bool,bool-eq
+princess/testcases/smtlib-parser/int_incompleteness1.smt2	unsat	unsat	unsat	0.027	QF_LIA	-	2	2	
+princess/testcases/smtlib-parser/int_incompleteness2.smt2	unsat	unsat	unsat	0.027	QF_LIA	-	2	3	let
+princess/testcases/smtlib-parser/int_incompleteness3.smt2	unsat	unsat	unsat	0.027	QF_LIA	-	2	4	
+princess/testcases/smtlib-parser/ite.smt2	unsat	unsat	unknown	5.553	AUFLIA	AE	2	2	ite-int,quantifier
+princess/testcases/smtlib-parser/ite2.smt2	unsat	unsat	unsat	0.022	AUFLIA	-	0	0	bool,bool-eq
+princess/testcases/smtlib-parser/ite3.smt2	unsat	unsat	error	0.019	AUFLIA	AE	2	2	bool,const-expr-factor,ite-int,quantifier
+princess/testcases/smtlib-parser/quotes.smt2	unsat	unsat	unsat	0.015	AUFLIA	-	1	0	
+princess/testcases/smtlib-parser/reductionBug.smt2	sat	sat	sat	0.018	AUFNIRA	-	4	3	set-option
+princess/testcases/smtlib-parser/seconds.smt2	sat	sat	sat	0.060	-	AE	4	4	quantifier
+princess/testcases/special/10-40.smt2	sat	sat	sat	0.021	QF_LIA	-	8	2	let
+princess/testcases/special/diamonds.16.3.i.a.u.smt2	unsat	unsat	unsat	2.080	QF_IDL	-	2	1	
+z3test/regressions/qsat/divEx1.smt2	unsat	unsat	unsat	0.016	-	AE	3	2	div,quantifier
+z3test/regressions/qsat/divEx10.smt2	unsat	unsat	unsat	0.024	-	AE	3	3	div,quantifier
+z3test/regressions/qsat/divEx2.smt2	unsat	unsat	unsat	0.023	-	AE	3	3	div,quantifier
+z3test/regressions/qsat/divEx3.smt2	unsat	-	unsat	0.029	-	AE	3	3	div,quantifier
+z3test/regressions/qsat/divEx4.smt2	unsat	-	unsat	0.020	-	AE	5	3	div,quantifier
+z3test/regressions/qsat/divEx5.smt2	unsat	unsat	unsat	0.043	-	AE	6	3	div,quantifier
+z3test/regressions/qsat/divEx6.smt2	unsat	unsat	unsat	0.028	-	AE	6	3	div,quantifier
+z3test/regressions/qsat/divEx7.smt2	unsat	unsat	unsat	0.021	-	AE	6	3	div,quantifier
+z3test/regressions/qsat/divEx8.smt2	sat	-	sat	0.021	-	AE	5	3	div,quantifier
+z3test/regressions/qsat/divEx9.smt2	unsat	unsat	unsat	0.022	-	AE	6	3	div,quantifier
+z3test/regressions/qsat/mixEx1.smt2	sat	-	sat	0.028	-	AE	5	3	div,quantifier
+z3test/regressions/qsat/mixEx2.smt2	unsat	unsat	unsat	0.030	-	AE	6	3	div,quantifier
+z3test/regressions/qsat/mixEx3.smt2	sat	-	sat	0.020	-	AE	4	3	div,quantifier
+z3test/regressions/qsat/mixEx4.smt2	unsat	unsat	unsat	0.023	-	AE	5	3	div,quantifier
+z3test/regressions/qsat/mixEx5.smt2	unsat	unsat	unsat	0.022	-	AE	5	3	div,quantifier
+z3test/regressions/qsat/modEx1.smt2	unsat	unsat	unsat	0.020	-	AE	3	2	mod,quantifier
+z3test/regressions/qsat/modEx2.smt2	sat	sat	sat	0.020	-	AE	3	2	mod,quantifier
+z3test/regressions/qsat/modEx3.smt2	sat	sat	sat	0.021	-	AE	4	3	mod,quantifier
+z3test/regressions/qsat/multEx1.smt2	sat	sat	sat	0.020	-	AE	3	3	quantifier
+z3test/regressions/qsat/multEx10.smt2	sat	sat	sat	0.024	-	AE	4	3	quantifier
+z3test/regressions/qsat/multEx2.smt2	unsat	unsat	unsat	0.022	-	AE	3	3	quantifier
+z3test/regressions/qsat/multEx3.smt2	sat	sat	sat	0.018	-	AE	3	3	quantifier
+z3test/regressions/qsat/multEx4.smt2	sat	sat	sat	0.021	-	AE	3	3	quantifier
+z3test/regressions/qsat/multEx5.smt2	unsat	unsat	timeout	60.016	-	AE	4	3	quantifier
+z3test/regressions/qsat/multEx6.smt2	unsat	unsat	unsat	0.033	-	AE	5	3	quantifier
+z3test/regressions/qsat/multEx7.smt2	unsat	unsat	unsat	0.032	-	AE	4	3	quantifier
+z3test/regressions/qsat/multEx8.smt2	unsat	unsat	unsat	0.033	-	AE	5	3	quantifier
+z3test/regressions/qsat/multEx9.smt2	unsat	unsat	unsat	0.029	-	AE	5	3	quantifier
+z3test/regressions/smt2/0xff.smt2	sat	sat	sat	0.022	-	-	0	0	
+z3test/regressions/smt2/3153.smt2	sat	sat	sat	0.023	-	A	0	0	bool,bool-eq,quantifier,set-option
+z3test/regressions/smt2/3163.smt2	sat	sat	sat	0.022	-	-	0	0	bool,set-option
+z3test/regressions/smt2/3220.smt2	unsat	unsat	unsat	0.023	-	-	0	0	bool,set-option,xor
+z3test/regressions/smt2/3301.smt2	sat	sat	sat	0.022	-	-	0	0	
+z3test/regressions/smt2/3587.smt2	unsat	unsat	unsat	0.026	-	A	2	0	distinct,quantifier,set-option
+z3test/regressions/smt2/3626.smt2	unsat	unsat	unsat	0.021	QF_BV	-	0	0	set-option
+z3test/regressions/smt2/3675.smt2	sat	sat	sat	0.023	-	-	0	0	bool,set-option
+z3test/regressions/smt2/3799.smt2	sat	sat	sat	0.023	HORN	-	0	0	set-option
+z3test/regressions/smt2/3910.smt2	sat	sat	sat	0.023	QF_AUFLIA	-	2	9	abs,set-option
+z3test/regressions/smt2/3973.smt2	unsat	unsat	unsat	0.027	-	AE	2	2	quantifier
+z3test/regressions/smt2/b1.smt2	sat	sat	sat	0.039	ALL	-	4	6	const-expr-factor,define-fun,div,ite-int,mod
+z3test/regressions/smt2/issue-1086.smt2	sat	sat	sat	0.027	-	AE	2	2	quantifier
+z3test/regressions/smt2/lia1.smt2	unsat	unsat	unsat	0.022	LIA	A	2	0	quantifier
+z3test/regressions/smt2/lia2.smt2	unsat	unsat	unsat	0.022	-	A	2	0	quantifier
+z3test/regressions/smt2/z3.4.smt2	unsat	unsat	unsat	0.024	-	-	0	0	bool,define-fun,set-option
+z3test/regressions/smt2/z3.5.smt2	unsat	unsat	unsat	0.024	-	-	0	0	bool,bool-eq,define-fun,set-option

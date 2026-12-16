@@ -1,0 +1,17 @@
+; Converted from Princess testcases/allSettings/cryptarithm2.pri by pri2smt.py
+; Princess, Copyright (c) 2009-2021 Philipp Ruemmer, BSD-3-Clause
+(set-logic QF_LIA)
+(set-info :status unsat)
+(declare-fun W () Int)
+(declare-fun A () Int)
+(declare-fun S () Int)
+(declare-fun H () Int)
+(declare-fun Y () Int)
+(declare-fun O () Int)
+(declare-fun U () Int)
+(declare-fun R () Int)
+(declare-fun N () Int)
+(declare-fun D () Int)
+(assert (not (=> (and (<= 0 W) (<= W 2) (<= 0 A) (<= A 9) (<= 0 S) (<= S 9) (<= 0 H) (<= H 9) (<= 0 Y) (<= Y 9) (<= 0 O) (<= O 2) (<= 0 U) (<= U 2) (<= 0 R) (<= R 9) (<= 0 N) (<= N 9) (<= 0 D) (<= D 9) (not (= W A)) (not (= W S)) (not (= W H)) (not (= W Y)) (not (= W O)) (not (= W U)) (not (= W R)) (not (= W N)) (not (= W D)) (not (= A S)) (not (= A H)) (not (= A Y)) (not (= A O)) (not (= A U)) (not (= A R)) (not (= A N)) (not (= A D)) (not (= S H)) (not (= S Y)) (not (= S O)) (not (= S U)) (not (= S R)) (not (= S N)) (not (= S D)) (not (= H Y)) (not (= H O)) (not (= H U)) (not (= H R)) (not (= H N)) (not (= H D)) (not (= Y O)) (not (= Y U)) (not (= Y R)) (not (= Y N)) (not (= Y D)) (not (= O U)) (not (= O R)) (not (= O N)) (not (= O D)) (not (= U R)) (not (= U N)) (not (= U D)) (not (= R N)) (not (= R D)) (not (= N D)) (= (+ (+ (+ (+ (+ (+ (+ (* 1000 W) (* 100 A)) (* 10 S)) H) (* 1000 Y)) (* 100 O)) (* 10 U)) R) (+ (+ (+ (+ (* 10000 H) (* 1000 A)) (* 100 N)) (* 10 D)) S))) false)))
+(check-sat)
+(exit)
