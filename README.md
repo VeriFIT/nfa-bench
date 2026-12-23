@@ -149,6 +149,8 @@ written as its identity NFT.
   * `apply_literal_backward`, `apply_language_backward`: an NFT and a literal (a language); the preimage of the second
     under the first.
   * `projection`: one NFT to project onto one of its levels.
+  * `noodlify_projection`: one segment NFT whose input and output projections go through epsilon removal and reduction
+    in `noodlify_for_transducer()`; see [Noodlification projections](#noodlification-projections).
 
 Symbols are characters, written as numbers. Two values are not characters: `196608` is one past SMT-LIB's largest
 character `0x2FFFF`, and `4294967195` is mata's `BEGIN_MARKER` of replace operations.
@@ -545,6 +547,25 @@ The 16 files take 132 MB. Mata (`mata-nft`, automata-lib-bench, devel) takes for
 
 Regenerate with `scripts/sms2fr_to_mata.py [--output DIR] [--cache DIR]` (OpenFst's `fstcompile`, `fstprune`,
 `fstconnect` and `fstprint` on `PATH`); it downloads the pinned files and checks their sha256.
+
+### Noodlification projections
+
+`non-incremental-QF_SLIA-20230331-transducer-plus/noodlify_projection` holds 200 distinct two-level segment NFTs from
+`noodlify_for_transducer()`. For each level, Noodler computes `reduce(remove_epsilon(project_to(nft, level)))`; the
+`nft-noodlify-projection` experiment in automata-lib-bench measures that whole sequence.
+
+The inputs came from a temporary dump in z3-noodler `10bad1677f37`, using the Mata devel port and EXP-24's
+`MATA_DUMP_*` probes ([VeriFIT/mata#1307](https://github.com/VeriFIT/mata/pull/1307)), with `model=false`, 20 s and at
+most 8 GiB per formula. The 91 transducer-plus formulas produced 75,288 dumps, 63,197 distinct by SHA-256. The 15
+sampled webapp formulas produced no segment-projection dumps. The corpus keeps the 100 transducers with the largest
+baseline projection-reduction time and 100 more at evenly spaced ranks of the remaining file sizes, 48,233,572 bytes
+in total. [`noodlify_projection.tsv`](noodlify_projection.tsv) records both projection rows per file, the source SMT
+formula and dump, content hash, selection class, sizes and replay measurements.
+
+`scripts/curate_noodlify_projections.py` reproduces the selection from the dumps, `runs.csv` and the per-call replay
+TSVs. Pass `--dump-root`, `--runs`, `--repository` and each replay shard with a repeatable `--replay`; `--slowest` and
+`--spread` default to 100 each. The replay schema is documented in the script; the temporary dump patch is documented
+in EXP-24. Selection and copying are deterministic; existing files are reused only when their contents agree.
 
 ### Regular model checking
 
